@@ -99,7 +99,7 @@ p,h1,h2{margin:0}
  #supper{--nav:13px;--rim:13px}
  .mark{font-size:17px;line-height:1.3;letter-spacing:.16em;flex-direction:column}
  .mark svg{width:28px;height:28px;margin:3px 0 8px}
- .mark span{writing-mode:vertical-rl}
+ .mark [lang="en"]{writing-mode:vertical-rl}
  .tools{flex-direction:column;right:6px}
  .utility+.utility{margin:3px 0 0}
  .utility:before{width:30px;height:30px}
@@ -244,6 +244,8 @@ p,h1,h2{margin:0}
 }
 /* The title is set in brush lettering, independent of the device fonts. */
 .mark span{font:400 31px/1.08 MoonTitle,"Kaiti SC","KaiTi",serif;letter-spacing:.065em}
+.mark i{font-style:normal}
+html:lang(zh) .mark [lang="en"],html:lang(en) .mark [lang="zh-CN"]{display:none}
 .language span{position:relative;font:600 12px/1 Georgia,serif;letter-spacing:.025em}
 .language[lang="zh-CN"] span{font:400 18px/1 MoonTitle,"Kaiti SC",serif}
 .ink textarea.script{font-family:MoonScript,"Snell Roundhand",Georgia,serif;font-weight:400;letter-spacing:0;line-height:1.25;word-break:normal;overflow-wrap:break-word}
@@ -267,7 +269,15 @@ html:lang(en) .answered .verse{font:italic 19px/1.26 Georgia,serif;letter-spacin
  html:lang(en) .mark span{font-size:23px;line-height:1.02;white-space:normal;width:129px;text-wrap:balance}
 }
 @media(max-width:640px){
- .mark span{font-size:23px;letter-spacing:.065em}
+ /* Align the brush strokes with the emblem, allowing for the heavier right side of 月. */
+ .mark [lang="zh-CN"]{display:flex;flex-direction:column;align-items:center;width:28px;font-size:23px;line-height:1;letter-spacing:0}
+ .mark i{width:1em;height:1em;text-align:center}
+ .mark i+i{margin-top:.09em}
+ .mark i:nth-child(1){transform:rotate(-2deg)}
+ .mark i:nth-child(2){transform:translateX(-.062em) rotate(-1.25deg)}
+ .mark i:nth-child(3){transform:translateX(.025em)}
+ .mark i:nth-child(4){margin-top:.025em;transform:translateX(.012em) rotate(-1deg)}
+ .mark i:nth-child(5){margin-top:0;transform:translateX(.024em) rotate(-2deg)}
  html:lang(en) .mark span{font-size:19px}
 }
 @media(max-width:368px),(max-height:710px){
@@ -280,7 +290,7 @@ html:lang(en) .answered .verse{font:italic 19px/1.26 Georgia,serif;letter-spacin
  html:lang(en) .answered .postmark{margin:0}
 }
 @media(max-width:640px) and (max-height:525px){
- .mark span{display:none}
+ .mark span[lang]{display:none}
 }
 /* On a short landscape screen the moon is only large enough for the heading. */
 @media(min-width:480px) and (max-height:490px){

@@ -47,4 +47,4 @@
 
 [容器文档](https://miniapp-sandbox.xiaohongshu.com/minitool/doc)中的安全区查询和轻触反馈仅在对应平台、版本和方法可用时启用。未连接创服平台、未上传、未发布。待验证同一 ZIP 在创服平台模拟器、Android 与 iOS 真机扫码下的交互、手感、键盘与性能，Chrome 61 的 CSS 和 JS 兼容性也未实测。
 
-本轮 ZIP 的 SHA-256 为 `a56f2949834a29a4af1e4a4c66f6551c0a3be0636fe1f91a97798e76b5ea56cc`。
+本轮 ZIP 的 SHA-256 为 `f9e05cce559717a583f75a7204bd9cd2a21700b910c0bdeb489cd6f5f1f3a80d`。
