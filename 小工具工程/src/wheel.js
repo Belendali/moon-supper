@@ -4,8 +4,12 @@ const wrapIndex=i=>((i%wheelOrder.length)+wheelOrder.length)%wheelOrder.length;
 const arcDistance=(a,b)=>wrapIndex(a-b+12)-12;
 function startDish(text,kind){
  if(kind>=0)return kind*6+2;
- const preset=wishes.findIndex(lines=>lines.includes(text));
+ const preset=lang.wishes.findIndex(lines=>lines.includes(text));
  if(preset>=0)return preset*6+2;
+ if(/\b(exams?|grades?|test|stud(y|ies)|school|thesis|college|university|graduate|learn|class)\b/i.test(text))return 20;
+ if(/\b(family|parents?|mother|father|m[ou]m|dad|kids?|children|health\w*|safe\w*|sleep|loved ones|home|heal\w*)\b/i.test(text))return 14;
+ if(/\b(love|marry|marriage|wedding|romance|partner|date|relationship|soulmate)\b/i.test(text))return 8;
+ if(/\b(money|income|work|career|rent|pay|job|shop|business|wealth|debt|rich|raise|salary)\b/i.test(text))return 2;
  if(/考|读书|上岸|答辩|学|录取|成绩|分数|毕业|功课|论文/.test(text))return 20;
  if(/家人|爸爸|妈妈|爸妈|爷爷|奶奶|父母|小孩|孩子|外婆|外公|家里|全家|健康|平安|安康|身体|长寿|好梦|康复/.test(text))return 14;
  if(/婚|恋|爱|相遇|喜欢|对象|姻缘|在一起|脱单|桃花/.test(text))return 8;
@@ -59,25 +63,26 @@ class OfferingWheel{
 const catalog=q('.catalog'),wheel=new OfferingWheel();
 let wheelWidth=0,frontDish=-1,following=true,focusWheel=false;
 function describeDish(id){
- setMoon(diet[id][1],captions[id]);
+ explainedId=null;setMoon(lang.diet[id][1],lang.captions[id]);
 }
 function drawWheel(){
  if(step!==1||!wheelWidth)return;
  const id=wheel.id,changed=id!==frontDish;
+ const limit=tr(2.59,1.57),angle=tr(.473,.665);
  frontDish=id;
  for(let i=0;i<wheelOrder.length;i++){
   const n=wheelOrder[i],b=picks[n],d=arcDistance(i,wheel.position),dist=Math.abs(d);
-  if(dist>=2.59){if(!b.hidden)b.hidden=true;continue}
+  if(dist>=limit){if(!b.hidden)b.hidden=true;continue}
   b.hidden=false;
-  const theta=d*.473,depth=1-Math.cos(theta),r=wheelWidth*.529;
+  const theta=d*angle,depth=1-Math.cos(theta),r=wheelWidth*tr(.529,.55);
   const focus=wheelWidth*3.2,z=-r*depth,perspective=focus/(focus-z);
   const x=r*Math.sin(theta)*perspective;
   const center=Math.max(0,1-dist);
   const size=(1-.138*Math.min(1,dist)-.08*Math.max(0,dist-1))*perspective;
-  const opacity=Math.min(1,(2.59-dist)/.56)*(1-.055*dist);
+  const opacity=Math.min(1,(limit-dist)/.56)*(1-.055*dist);
   b.style.zIndex=String(30-Math.round(dist*10));
   b.style.opacity=String(opacity);
-  b.style.pointerEvents=dist>2.28?'none':'auto';
+  b.style.pointerEvents=dist>limit-.29?'none':'auto';
   b.style.transform='translate(-50%,-50%) translate('+Math.round(x)+'px,'+Math.round(-depth*16)+'px)';
   b.firstChild.style.transform='perspective(330px) translateY('+(6*(1-center)).toFixed(1)+'px) rotateY('+(theta*.78).toFixed(3)+'rad) scale('+size.toFixed(3)+')';
   b.classList.toggle('nearest',n===id);

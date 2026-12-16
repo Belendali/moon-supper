@@ -5,14 +5,8 @@ const dishesButtons=[],wish=q('.wish'),label=q('.wish-line'),bowl=q('.water'),ce
 const bundle=q('.held-sticks'),lamps=all('.lamp'),rite=new Rite();
 const spots=[wish,bowl,censer],hint=q('.message'),reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches);
 root.style.setProperty('--dishes','url("'+platterAtlas+'")');
-const wishes=[
- ['愿付出有回报','愿交完房租，还有余钱买束花','愿心里的小店，迎来第一位客人'],
- ['愿两心相悦','愿我喜欢的人，也正好喜欢我','愿我们都敢说真话，也愿意听完'],
- ['愿家人平安','愿今晚一觉睡到自然醒','愿爸妈安康，我也常回家吃饭'],
- ['愿所学有成','愿考到昨晚刚弄懂的那道题','愿明天答辩时，能把喜欢的事讲清楚']
-];
 const chosen=[],wishOrder=[2,0,1,3];
-let focused=-1,pins=new Map(),replyAt=-10,moonNote='';
+let focused=-1,pins=new Map(),replyAt=-10,moonNote=null,explainedId=null;
 let category=2,sample=0,step=0,view=null,finished=false;
 let t=0,praying=false,viewX=0,viewY=0,gaze=0,lift=0,drag=null,moved=false;
 let visualWidth=0,visualHeight=0,artHeight=0,artWidth=0,screenTop=0,ac=null,heard=true;
@@ -77,7 +71,7 @@ function tone(f,delay=0,strength=.68){
 function turnSound(){
  heard=!heard;
  q('.sound').setAttribute('aria-pressed',String(heard));
- q('.sound').setAttribute('aria-label',heard?'关闭声音':'开启声音');
+ soundLabel();
  if(heard)tone(587.33);
  else if(ac){try{ac.close().catch(()=>{})}catch(err){}ac=null}
 }
@@ -87,9 +81,9 @@ const cleanWish=()=>words.value.replace(/\n/g,'').trim().replace(/\s+/g,' ');
 function meaning(id){
  const pair=pairing(id,view.space.items);
  if(pair)return pair.line;
- if((id===0||id===17)&&chosen.includes(0)&&chosen.includes(17))return '愿有余钱，也有闲，能安心喝碗热粥。';
- if((id===6||id===15)&&chosen.includes(6)&&chosen.includes(15))return '愿你遇见一个让自己安心的人。';
- return captions[id];
+ if((id===0||id===17)&&chosen.includes(0)&&chosen.includes(17))return tr('愿有余钱，也有闲，能安心喝碗热粥。','May you have money to spare and time to eat.');
+ if((id===6||id===15)&&chosen.includes(6)&&chosen.includes(15))return tr('愿你遇见一个让自己安心的人。','May you meet someone who feels like home.');
+ return lang.captions[id];
 }
 function onSpot(button,fn){button.addEventListener('click',e=>{if(!moved||e.detail===0)fn()})}
 function setMoon(line='',small=''){
@@ -105,14 +99,14 @@ function syncText(){
 }
 function sampleWish(index){
  sample=index%12;category=wishOrder[sample%4];
- words.value=wishes[category][Math.floor(sample/4)].replace('，','，\n');
+ words.value=lang.wishes[category][Math.floor(sample/4)].replace('，','，\n');
  words.scrollTop=0;syncText();
 }
 function note(id,removed=false){
  const pair=id!=null&&!removed?pairing(id,view.space.items):null;
  if(id==null)describeDish(wheel.id);
  else if(removed)describeDish(id);
- else setMoon(pair?pair.title:diet[id][1],meaning(id));
+ else{explainedId=id;setMoon(pair?pair.title:lang.diet[id][1],meaning(id))}
 }
 function syncFood(){
  picks.forEach((b,id)=>{
@@ -135,8 +129,11 @@ function toggleDish(id){
  if(!removed)glimmer(id);
  tone(removed?329.63:notes[id%6],0,removed?.38:.61);tap();
 }
-const bowNames=['第一拜','第二拜','第三拜'];
-const bowVerses=['谢谢一路上扶过我的人。','愿我惦念的人，岁岁平安。','也愿我能安心走自己的路。'];
+const bows=[
+ ['第一拜','First bow','谢谢一路上扶过我的人。','Thank you to all who helped me along the way.'],
+ ['第二拜','Second bow','愿我惦念的人，岁岁平安。','May those I love be safe, year after year.'],
+ ['第三拜','Third bow','也愿我能安心走自己的路。','May I walk my own path in peace.']
+];
 function updateRitual(){
  const verse=q('.ritual .verse');
  const phase=rite.phase,awaiting=phase==='ready',bowing=phase==='bow'||phase==='bowing';
@@ -145,21 +142,21 @@ function updateRitual(){
  root.classList.toggle('praying',praying);
  root.classList.toggle('in-rite',step===2&&!finished);
  root.classList.toggle('receiving',awaiting);
- let action='借火点香',title='',line='';
+ let action=tr('借火点香','Light incense'),title='',line='';
  if(finished){
-  verse.textContent=moonNote;
-  action='再许一个愿';
+  verse.textContent=replyFor(moonNote);
+  action=tr('再许一个愿','Make another wish');
  }else if(bowing){
-  verse.textContent='向月三拜 · 轻点香或向下划';
-  title=action=bowNames[rite.count];
-  line=bowVerses[rite.count];
+  verse.textContent=tr('向月三拜 · 轻点香或向下划','Tap the incense or swipe down to bow');
+  const [name,enName,words,enWords]=bows[rite.count];
+  title=action=tr(name,enName);line=tr(words,enWords);
  }else if(planting){
-  verse.textContent='三拜礼成 · 轻点香炉或向上送香';
-  title='三拜礼成';line='香入炉，愿随烟起。';
-  action='插香入炉';
+  verse.textContent=tr('三拜礼成 · 轻点香炉或向上送香','Tap the burner or slide the incense up');
+  title=tr('三拜礼成','Three bows');line=tr('香入炉，愿随烟起。','Let your wish rise with the smoke.');
+  action=tr('插香入炉','Place incense');
  }else{
-  verse.textContent='轻点任一烛火，或把香移过去';
-  title='借火';line='借一缕烛火，照亮心愿。';
+  verse.textContent=tr('轻点任一烛火，或把香移过去','Tap a flame or drag the incense to it');
+  title=tr('借火','Candlelight');line=tr('借一缕烛火，照亮心愿。','Borrow a flame to light your wish.');
  }
  if(step===2)setMoon(title,line);
  cueLine();
@@ -171,12 +168,12 @@ function updateRitual(){
  lamps.forEach(b=>b.hidden=!awaiting);
  bundle.hidden=step!==2||finished;
  bundle.disabled=rite.busy;
- const heldLabel=awaiting?'拖向左烛或右烛':phase==='lighting'?(rite.side<0?'正在向左烛取火':'正在向右烛取火'):action;
- bundle.setAttribute('aria-label','持香，'+heldLabel);
- bowl.setAttribute('aria-label',step===0?'轻点碗沿，压好心愿':'轻点水碗，请月亮吃饭');
+ const heldLabel=awaiting?tr('拖向左烛或右烛','drag to either candle'):phase==='lighting'?(rite.side<0?tr('正在向左烛取火','lighting at the left candle'):tr('正在向右烛取火','lighting at the right candle')):action;
+ bundle.setAttribute('aria-label',tr('持香，','Incense, ')+heldLabel);
+ bowl.setAttribute('aria-label',step===0?tr('轻点碗沿，压好心愿','Tuck your wish under the bowl'):tr('轻点水碗，请月亮吃饭','Tap the bowl to invite the Moon to dinner'));
  bowl.disabled=step===0&&paper.state!=='folded'||step===2&&!finished;
  back.hidden=praying||finished||(step===0&&paper.state!=='folded');
- back.setAttribute('aria-label',step===2?'回到摆供':'重新写心愿');
+ back.setAttribute('aria-label',step===2?tr('回到摆供','Back to offerings'):tr('重新写心愿','Edit your wish'));
  if(finished){
   const previous=visualHeight;
   resizeApp();
@@ -218,7 +215,7 @@ function tickRite(dt){
  if(signal==='dip'){view.ripple(false);tone([392,440,523.25][rite.count],0,.6)}
  if(signal==='ash'){view.ripple(true);tone(587.33,0,.52);tap()}
  if(signal==='settled'){
-  moonNote=replyFor(cleanWish(),category);
+  moonNote=chooseReply(cleanWish(),category);
   praying=false;finished=true;replyAt=t;tone(392,.06,.31);tone(587.33,.6,.4);tone(784,1.12,.29);
  }
  if(!rite.busy)updateRitual();
@@ -226,22 +223,22 @@ function tickRite(dt){
 function restart(){
  if(!finished)return;
  finished=false;viewX=viewY=0;replyAt=-10;glints.length=0;
- chosen.length=0;pins.clear();moonNote='';view.arrange(chosen,-10,pins);hint.hidden=true;
+ chosen.length=0;pins.clear();moonNote=null;view.arrange(chosen,-10,pins);hint.hidden=true;
  sampleWish(0);
  goStep(0);
 }
 
-diet.forEach(([name,blessing],id)=>{
+lang.diet.forEach((_,id)=>{
  const b=document.createElement('button'),thumb=document.createElement('i'),title=document.createElement('b');
- b.type='button';b.className='pick';b.setAttribute('aria-label',name);b.setAttribute('aria-description',blessing);b.hidden=true;
+ b.type='button';b.className='pick';b.hidden=true;
  thumb.className='portrait';thumb.setAttribute('aria-hidden','true');
  thumb.style.backgroundPosition=(id%6*20)+'% '+(Math.floor(id/6)*100/3)+'%';
- const detail=document.createElement('small');detail.textContent=blessing;
- title.textContent=name;b.append(thumb,title,detail);
+ const detail=document.createElement('small');
+ b.append(thumb,title,detail);
  b.addEventListener('click',()=>toggleDish(id));
  q('.catalog').appendChild(b);picks.push(b);
  const spot=document.createElement('button');spot.className='dish spot';spot.type='button';
- spot.setAttribute('aria-label','移动'+name);spot.title='拖动'+name+'，或用方向键移动';spot.hidden=true;focal.appendChild(spot);
+ spot.hidden=true;focal.appendChild(spot);
  onSpot(spot,()=>selectPlate(id));
  dishesButtons.push(spot);spots.push(spot);
 });
@@ -261,6 +258,6 @@ onSpot(bowl,()=>{
  if(praying)return;
  if(step===0){putAway();return}
  view.ripple(!!chosen.length);tone(784,0,.47);tap();
- if(chosen.length)say('月亮尝了一口倒影。');
+ if(chosen.length)say(tr('月亮尝了一口倒影。','The Moon tastes its reflection.'));
 });
 q('.sound').addEventListener('click',turnSound);

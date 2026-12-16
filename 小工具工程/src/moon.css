@@ -219,8 +219,7 @@ p,h1,h2{margin:0}
 @media(max-height:525px){
  .write{bottom:4px}
  #supper.writing:not(.folded){--foot:80px}
- .writing:not(.folded) .stage .tools,.writing:not(.folded) .stage .mark{display:none}
- .mark span,.sky-line{display:none}
+ .sky-line{display:none}
  #supper.answered{--foot:104px}
  .answered .verse{font-size:16px;line-height:1.42}
  .answered .postmark{margin:0;line-height:1.4}
@@ -233,4 +232,53 @@ p,h1,h2{margin:0}
  .lamp:before,.water.target:before{animation:none;transform:translate(-50%,-50%)}
  .lamp:after,.water.target:after{display:none}
  *,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important;animation-iteration-count:1!important}
+}
+/* The title is set in brush lettering, independent of the device fonts. */
+.mark span{font:400 31px/1.08 MoonTitle,"Kaiti SC","KaiTi",serif;letter-spacing:.065em}
+.language span{position:relative;font:600 12px/1 Georgia,serif;letter-spacing:.025em}
+.language[lang="zh-CN"] span{font:400 18px/1 MoonTitle,"Kaiti SC",serif}
+.ink textarea.script{font-family:MoonScript,"Snell Roundhand",Georgia,serif;font-weight:400;letter-spacing:0;line-height:1.25;word-break:normal;overflow-wrap:break-word}
+html:lang(en) body{font-family:Georgia,"Times New Roman",serif}
+html:lang(en) .mark span{font:400 30px/1.17 MoonScript,Georgia,serif;letter-spacing:0;white-space:nowrap}
+html:lang(en) .again{font-size:14px;letter-spacing:.005em}
+html:lang(en) .commit,html:lang(en) .serve,html:lang(en) .message,html:lang(en) .sky-line{letter-spacing:.015em}
+html:lang(en) .write .next{width:160px;max-width:82%}
+html:lang(en) .paper-message,html:lang(en) .in-rite .verse{letter-spacing:0;padding:0 5px;font-size:14px}
+html:lang(en) .wish-line{font-size:calc(var(--wish-font) * .91);letter-spacing:0;text-align:center;line-height:1.17}
+html:lang(en) .wish small{letter-spacing:0;line-height:1.23;font-size:calc(var(--pen) * 1.055);margin-top:3%;max-width:90%}
+html:lang(en) .offerings{max-width:484px}
+html:lang(en) .wheel-tip{width:200px;letter-spacing:.005em}
+html:lang(en) .pick{width:31%;letter-spacing:0}
+html:lang(en) .pick b,html:lang(en) .pick small{letter-spacing:0;line-height:1.33}
+html:lang(en) .pick b{font-size:clamp(12px,3.55vw,15px)}
+html:lang(en) .answered .postmark{letter-spacing:.055em;font-size:15px;margin:2px auto 4px}
+html:lang(en) .postmark span{padding:0}
+html:lang(en) .postmark:before,html:lang(en) .postmark:after{width:36px;margin:0 9px}
+html:lang(en) .answered .verse{font:italic 19px/1.26 Georgia,serif;letter-spacing:0;margin:0 auto;max-width:95%;text-wrap:balance}
+@media(min-width:641px) and (max-width:940px){
+ html:lang(en) .mark span{font-size:23px;line-height:1.02;white-space:normal;width:129px;text-wrap:balance}
+}
+@media(max-width:640px){
+ .mark span{font-size:23px;letter-spacing:.065em}
+ html:lang(en) .mark span{font-size:19px}
+}
+@media(max-width:368px),(max-height:710px){
+ html:lang(en) .answered .verse{font-size:17px}
+ html:lang(en) .answered .pray{margin-top:1px}
+ html:lang(en) .paper-message,html:lang(en) .in-rite .verse{font-size:13px}
+}
+@media(max-height:525px){
+ html:lang(en) .answered .verse{font-size:15px}
+ html:lang(en) .answered .postmark{margin:0}
+}
+@media(max-width:640px) and (max-height:525px){
+ .mark span{display:none}
+}
+/* On a short landscape screen the moon is only large enough for the heading. */
+@media(min-width:480px) and (max-height:490px){
+ .wish-line,html:lang(en) .wish-line{max-width:91%;white-space:normal;text-align:center;line-height:1.15;overflow-wrap:break-word}
+ .wish small,html:lang(en) .wish small{position:absolute;left:calc(50% + var(--size) * .52);top:calc(50% + var(--size) * .45);transform:translateY(-50%);margin:0;width:calc(49vw - var(--size) * .52 - 14px);max-width:190px;font-size:14px;line-height:1.42;color:#fffce9;text-shadow:0 1px 4px #454271,0 0 10px #38448370}
+}
+@media(min-width:480px) and (max-width:640px) and (max-height:490px){
+ .wish small,html:lang(en) .wish small{width:calc(50vw - var(--size) * .52 - 56px);font-size:13px}
 }

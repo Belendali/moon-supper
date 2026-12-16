@@ -50,7 +50,58 @@ function strokeGuide(code){
  }
  return {pts,length};
 }
+// Joined letters share a baseline. Keep a whole word together when there is
+// space, then sweep a slanted ink edge over each line of the script.
+const scriptFont='MoonScript, "Snell Roundhand", Georgia, serif';
+if(document.fonts&&document.fonts.load)document.fonts.load('100px MoonScript').catch(()=>{});
+function usesScript(value){
+ return Array.from(value).length>24||(/[a-zA-ZÀ-ɏ]/.test(value)&&!/[㐀-鿿]/.test(value));
+}
+function scriptLines(text){
+ const c=inkContext;
+ c.font='100px '+scriptFont;
+ const widths=new Map();
+ const width=line=>{
+  if(!widths.has(line))widths.set(line,c.measureText(line).width);
+  return widths.get(line);
+ };
+ // Try the possible line breaks on this short slip. Prefer a little less
+ // ink per line to an orphan word, and leave room for long descenders.
+ const letters=Array.from(text.replace(/\s+/g,' '));
+ const splits=[];
+ for(let i=1;i<letters.length;i++)if(letters[i]===' ')splits.push(i);
+ const line=(a,b)=>letters.slice(a,b).join('').trim();
+ let best=-Infinity,layout;
+ function score(lines){
+  const lengths=lines.map(width),longest=Math.max(...lengths,1);
+  const size=Math.min(116,74800/longest,304/(1.25*lines.length));
+  const weight=size-10*(lines.length-1)-9*(1-Math.min(...lengths)/longest);
+  if(weight>best){best=weight;layout={lines,size}}
+ }
+ score([letters.join('')]);
+ for(const a of splits){
+  score([line(0,a),line(a)]);
+  for(const b of splits)if(b>a)score([line(0,a),line(a,b),line(b)]);
+ }
+ // A single long name or an unspaced phrase still has to fit on the paper.
+ if(layout.size<50){
+  for(const rows of [2,3]){
+   const n=Math.ceil(letters.length/rows);
+   score(Array.from({length:rows},(_,i)=>line(n*i,n*(i+1))));
+  }
+ }
+ let at=0;
+ const steps=layout.lines.map((ch,i)=>{
+  const size=layout.size,w=width(ch)*size/100;
+  const y=160+(i-(layout.lines.length-1)/2)*size*1.25;
+  const item={script:true,ch,size,x:480-w*.5,y,w,at,duration:Math.max(w,80)};
+  at+=item.duration+72;
+  return item;
+ });
+ return {steps,total:at-72};
+}
 function planInk(value){
+ if(usesScript(value))return scriptLines(value);
  const rows=inkRows(value),steps=[];
  const size=Math.min(rows.length===1?116:rows.length===2?88:80,686/Math.max(1,...rows.map(line=>line.length)));
  let at=0;
@@ -108,6 +159,16 @@ function pressNib(c,s,until){
 function drawInkStep(s,part){
  const c=inkContext;
  c.save();
+ if(s.script){
+  if(part<1){
+   const x=s.x-24+(s.w+60)*part;
+   c.beginPath();c.moveTo(0,0);c.lineTo(x+34,0);c.lineTo(x-34,320);c.lineTo(0,320);c.clip();
+  }
+  c.font=s.size+'px '+scriptFont;c.fillStyle=wetInk;
+  c.textBaseline='alphabetic';c.textAlign='center';
+  c.fillText(s.ch,480,s.y+s.size*.295);
+  c.restore();return;
+ }
  c.translate(s.x,s.y);c.scale(s.size/256,s.size/256);
  c.fillStyle=c.strokeStyle=wetInk;c.lineCap=c.lineJoin='round';
  // Slow at the press and lift, with a faster sweep through the middle.

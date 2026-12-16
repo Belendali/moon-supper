@@ -185,8 +185,7 @@ for(const lite of [false,true]){
 assert.ok(!over,'rendering budget');
 const vm=require('node:vm');
 const text=fs.readFileSync('src/text.js','utf8');
-const labels=fs.readFileSync('src/controls.js','utf8').match(/const wishes=\[[\s\S]*?\n\];/)[0];
-const contents=vm.runInNewContext(text+'\n'+labels+'\n({diet,captions,wishes,replyFor,openNotes,pairing})');
+const contents=vm.runInNewContext(text+'\n({ ...zh, en, zh, replyFor:(value,kind)=>replyFor(chooseReply(value,kind)), pairing, chooseReply, read:replyFor, switchTo:v=>{lang=v} })');
 for(const array of [contents.diet,contents.captions])assert.equal(array.length,24);
 const expectedTopics=[
  [/辛苦/,/花香/,/客人/],[/望/,/喜欢你/,/听完/],
@@ -206,7 +205,7 @@ assert.equal(personalNotes.size,12);
 const generalNotes=new Set(contents.openNotes);
 assert.ok(generalNotes.size>=4);
 for(const s of generalNotes){shortLine(s);assert.equal(personalNotes.has(s),false)}
-// Typing even a verbatim preset, or dictating it, must stay on the general path.
+// Typing even a verbatim preset must stay on the general path.
 const handwritten=['愿家人平安','考试顺利','做个好梦','想赚钱','求姻缘','工作顺利'];
 const sequence=handwritten.map(text=>contents.replyFor(text,-1));
 assert.deepEqual(new Set(sequence),generalNotes);
@@ -221,8 +220,8 @@ const selection=dial.slice(0,dial.indexOf('const catalog='));
 const samples=code.slice(code.indexOf('const cleanWish='),code.indexOf('function meaning('))+
  code.slice(code.indexOf('function sampleWish('),code.indexOf('function note('));
 const order=code.match(/wishOrder=\[[^\]]+\]/)[0];
-const app=vm.runInNewContext(labels+'\n'+selection+'\nconst '+order+',words={}; let category,sample;'+samples+
- '\n({wheelOrder, startDish, OfferingWheel, cleanWish, pick(i){sampleWish(i);return words.value}})',{syncText(){}});
+const app=vm.runInNewContext(text+'\n'+selection+'\nconst '+order+',words={}; let category,sample;'+samples+
+ '\n({wheelOrder, startDish, OfferingWheel, cleanWish, english:on=>{lang=on?en:zh}, pick(i){sampleWish(i);return words.value}})',{syncText(){}});
 assert.equal(app.pick(0),'愿家人平安');
 assert.equal(new Set(Array.from({length:12},(_,i)=>app.pick(i))).size,12);
 assert.equal(app.pick(0),app.pick(12));
@@ -234,6 +233,29 @@ for(let i=0;i<12;i++){
 }
 assert.deepEqual(Array.from(app.wheelOrder).sort((a,b)=>a-b),all);
 for(const [text,i] of [['愿收入多一点',1],['想遇见心爱的人',6],['愿家人安康',15],['愿答辩顺利',18]])assert.equal(app.wheelOrder[app.startDish(text,-1)],i);
+// A language change preserves both the selected wish and its exact reply.
+const savedReply=contents.chooseReply('自写心愿',-1);
+const original=contents.read(savedReply);
+contents.switchTo(contents.en);
+assert.equal(contents.read(savedReply),contents.en.openNotes[savedReply.index]);
+for(const name of ['wishes','presetNotes','diet','captions','pairs','openNotes']){
+ assert.equal(contents.en[name].length,contents.zh[name].length);
+ assert.doesNotMatch(JSON.stringify(contents.en[name]),/[㐀-鿿]/);
+}
+app.english(true);
+for(let i=0;i<12;i++){
+ const kind=[2,0,1,3][i%4],index=Math.floor(i/4),preset=app.pick(i);
+ assert.equal(preset,contents.en.wishes[kind][index]);
+ assert.ok(preset.length<=48);
+ assert.equal(contents.replyFor(app.cleanWish(),kind),contents.en.presetNotes[kind][index]);
+ assert.ok(contents.en.openNotes.includes(contents.replyFor(preset,-1)));
+ assert.equal(app.wheelOrder[app.startDish(preset,kind)],[1,6,15,18][kind]);
+}
+for(const [text,i] of [['A better job',1],['Find love',6],['My family',15],['My next exam',18]])assert.equal(app.wheelOrder[app.startDish(text,-1)],i);
+friends.get(16).x=1.85;assert.equal(contents.pairing(16,friends).title,'Peace');
+contents.switchTo(contents.zh);
+assert.equal(contents.read(savedReply),original);
+app.english(false);
 const dialTest=new app.OfferingWheel();
 for(const dir of [-1,1]){
  const seen=new Set();
@@ -259,7 +281,7 @@ console.log('12 wishes, paper and bowl, 24 offerings, both flames, three bows, i
 const strokeFile=require('./brush-data.cjs')();
 assert.ok(strokeFile.includes(fs.readFileSync('node_modules/hanzi-writer-data/ARPHICPL.TXT','utf8')));
 let finishedFold=0,shown=0,drawn=0;
-const ctx={save(){},restore(){},translate(){},scale(){},stroke(){drawn++},fill(){drawn++},clip(){},beginPath(){},lineTo(){},moveTo(){},ellipse(){},fillText(){drawn++},clearRect(){},drawImage(){shown++}};
+const ctx={measureText(s){return {width:Array.from(s).length*48}},save(){},restore(){},translate(){},scale(){},stroke(){drawn++},fill(){drawn++},clip(){},beginPath(){},lineTo(){},moveTo(){},ellipse(){},fillText(){drawn++},clearRect(){},drawImage(){shown++}};
 const canvas={getContext(){return ctx}};
 const mock={q(){return canvas},document:{createElement(){return canvas}},window:{devicePixelRatio:2},
  Path2D:class {constructor(svg){this.svg=svg}},letter:{classList:{add(){},remove(){}}},words:{value:'愿家人平安'},
@@ -281,6 +303,12 @@ for(let n=1;n<=24;n++){
  assert.equal(pen.inkRows(sentence).flat().join(''),sentence);
  assert.ok(line.steps.every(s=>s.x>=0&&s.x+s.size<=960&&s.y>=0&&s.y+s.size<=320));
 }
+for(const phrase of [...contents.en.wishes.flat(),'May we share many quiet mornings together.','W'.repeat(48)]){
+ const rows=pen.planInk(phrase).steps;
+ assert.equal(rows.map(r=>r.ch).join('').replace(/ /g,''),phrase.replace(/ /g,''));
+ assert.ok(rows.length<=3&&rows.every(s=>s.script&&s.x>=90&&s.x+s.w<=870&&s.size>0&&s.y>0&&s.y<320));
+}
+console.log('English presets, line breaks, topics, reply identity and bilingual copy passed.');
 pen.writeInk(true,true);
 assert.equal(pen.run().steps.length,37);
 pen.advanceInk(1);pen.advanceInk(50);

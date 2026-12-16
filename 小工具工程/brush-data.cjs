@@ -2,8 +2,8 @@
 const fs=require('node:fs'),path=require('node:path');
 const source=path.dirname(require.resolve('hanzi-writer-data/package.json'));
 const read=name=>fs.readFileSync(path.join(source,name),'utf8');
-const controls=fs.readFileSync('src/controls.js','utf8');
-const samples=controls.slice(controls.indexOf('const wishes='),controls.indexOf('const chosen='));
+const copy=fs.readFileSync('src/text.js','utf8');
+const samples=copy.slice(copy.indexOf('wishes:'),copy.indexOf('diet:'));
 // Keep the full calligraphy contours on the paper's presets and common blessings.
 // Other characters use a variable-width brush on the original stroke trajectories.
 const full=new Set(Array.from(samples+

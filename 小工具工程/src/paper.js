@@ -2,7 +2,16 @@
 const letter=q('.letter'),page=q('.red-sheet'),packet=q('.packet'),leaves=q('.leaves'),hinge=q('.hinge');
 const paperLine=q('.paper-message'),again=q('.again'),letterHandle=q('.carry-letter');
 const paper={state:'open',size:0,y:0,dx:0,dy:0,progress:0,part:-1,grip:null,lift:0,slide:-1};
-const paperIntro='轻点纸上的字，写下自己的心愿';
+function paperCopy(){
+ const state=paper.state;
+ let line=tr('轻点纸上的字，写下自己的心愿','Tap the words to write your own wish');
+ if(state==='open'&&brushRun&&brushRun.fold)line=tr('让墨迹慢慢落定。','Let the ink settle.');
+ if(state==='folding')line=paper.part===0?tr('一折，收好心意。','One fold to hold your wish.'):tr('再一折，寄给月亮。','One more for the Moon.');
+ if(state==='folded')line=tr('把红纸拖向水碗，或轻点碗沿','Drag the paper to the bowl or tap its rim');
+ if(state==='placing')line=tr('让这一碗月光，替你收好。','The moonlight will keep it safe.');
+ paperLine.textContent=line;
+ next.querySelector('span').textContent=state==='folded'?tr('压在碗底','Tuck it under'):tr('折好心愿','Fold my wish');
+}
 const makePage=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 // Two tone-on-tone corner frets. Use the same printed sheet for the fold animation.
 function printCorners(c){
@@ -43,17 +52,20 @@ function tintPaper(){
 }
 
 function fitWriting(){
+ words.maxLength=Math.max(tr(24,48),words.value.length);
  const size=paper.size;if(size<=0||step!==0||letter.hidden)return;
+ const latin=usesScript(words.value)||(!words.value&&lang===en);
+ words.classList.toggle('script',latin);
  const parts=words.value.split('\n').map(line=>Array.from(line).length);
  const n=parts[0];
  // Keep the actual input at 16 px or larger for iOS. Scale its whole line
  // box if a compact screen needs smaller lettering.
- const rows=parts.length>1?parts.length:Math.max(1,Math.ceil(n/10));
+ const rows=latin?3:parts.length>1?parts.length:Math.max(1,Math.ceil(n/10));
  const columns=parts.length>1?Math.max(...parts):Math.max(1,Math.ceil(n/rows));
- let inkSize=Math.min(38,size*(rows===1?.115:rows===2?.088:.083),size*.702/columns);
+ let inkSize=latin?Math.min(38,size*.112):Math.min(38,size*(rows===1?.115:rows===2?.088:.083),size*.702/columns);
  // Narrow the line for longer wishes so the last character never sits alone.
- const inkWidth=rows===1?.76:Math.min(.76,(columns+.35)*1.06*inkSize/size);
- for(let i=0;i<5;i++){
+ const inkWidth=latin?.8:rows===1?.76:Math.min(.76,(columns+.35)*1.06*inkSize/size);
+ for(let i=0;i<16;i++){
   const font=Math.max(16,inkSize),scale=inkSize/font;
   words.style.fontSize=font+'px';
   words.style.width=(inkWidth*100/scale)+'%';
@@ -61,8 +73,8 @@ function fitWriting(){
   words.style.height='1px';
   const height=words.scrollHeight;
   words.style.height=(height+1)+'px';
-  if(height<=font*1.4*rows+1)break;
-  if(i<4)inkSize*=.944;
+  if(latin?height*scale<=size*.34:height<=font*1.4*rows+1)break;
+  inkSize*=.94;
  }
  words.scrollTop=0;
 }
@@ -106,7 +118,7 @@ function foldAt(f){
    copyLeaf(bed,page,240,480,480,480);
    copyLeaf(recto,page,240,0,480,480);
    copyLeaf(verso,page,0,0,480,480);
-   paperLine.textContent='再一折，寄给月亮。';tone(659.25,0,.24);
+   paperCopy();tone(659.25,0,.24);
   }
  }
  const press=incenseEase((f-.74)/.26);
@@ -122,7 +134,7 @@ function beginFold(){
  words.blur();
  if(brushRun&&brushRun.custom&&!brushRun.fold){
   brushRun.fold=true;
-  paperLine.textContent='让墨迹慢慢落定。';
+  paperCopy();
   return;
  }
  if(brushRun)brushRun.fold=false;
@@ -130,22 +142,21 @@ function beginFold(){
  paper.state='folding';paper.progress=0;paper.part=-1;
  foldAt(0);letter.hidden=true;packet.hidden=false;
  next.disabled=true;next.hidden=true;
- paperLine.textContent='一折，收好心意。';tone(523.25,0,.32);tap();
+ paperCopy();tone(523.25,0,.32);tap();
 }
 function unfoldPaper(){
  Object.assign(paper,{state:'open',dx:0,dy:0,lift:0,slide:-1,grip:null,progress:0,part:-1});
  root.classList.remove('folded','tucking');
  plateFocus(false);
  letter.hidden=false;packet.hidden=true;letterHandle.hidden=true;
- next.hidden=false;next.querySelector('span').textContent='折好心愿';
- paperLine.textContent=paperIntro;
+ next.hidden=false;paperCopy();
  syncText();
 }
 function plateFocus(on){bowl.classList.toggle('target',on)}
 function putAway(){
  if(paper.state!=='folded')return;
  paper.state='placing';paper.progress=0;paper.grip=null;
- paperLine.textContent='让这一碗月光，替你收好。';
+ paperCopy();
  root.classList.add('tucking');
  plateFocus(false);letterHandle.hidden=true;back.hidden=true;next.hidden=true;bowl.disabled=true;
  tap();tone(523.25,0,.31);
@@ -172,8 +183,7 @@ function turnPaper(dt){
   if(f>=1){
    signedFace=null;paper.state='folded';letterHandle.hidden=false;
    root.classList.add('folded');plateFocus(true);updateRitual();
-   paperLine.textContent='把红纸拖向水碗，或轻点碗沿';
-   next.hidden=false;next.disabled=false;next.querySelector('span').textContent='压在碗底';
+   paperCopy();next.hidden=false;next.disabled=false;
    tone(784,0,.33);tap();
   }
   return;
@@ -220,8 +230,7 @@ for(const button of [next,again])button.addEventListener('pointerdown',e=>{
 });
 next.addEventListener('click',()=>paper.state==='folded'?putAway():beginFold());
 again.addEventListener('click',()=>{
- words.blur();paperLine.textContent=paperIntro;
- sampleWish(sample+1);tone(notes[category],0,.42);
+ words.blur();sampleWish(sample+1);paperCopy();tone(notes[category],0,.42);
 });
 words.addEventListener('input',()=>{
  category=-1;
@@ -230,7 +239,7 @@ words.addEventListener('input',()=>{
 });
 words.addEventListener('blur',()=>{if(paper.state==='open'&&!step)writeInk(category<0)});
 words.addEventListener('focus',()=>{
- paperLine.textContent=paperIntro;leaveInk();
+ leaveInk();paperCopy();
  if(category>=0){words.select();requestAnimationFrame(()=>{if(document.activeElement===words&&category>=0)words.select()})}
 });
 words.addEventListener('keydown',e=>{

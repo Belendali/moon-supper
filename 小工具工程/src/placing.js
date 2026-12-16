@@ -8,9 +8,9 @@ function cueLine(){
  if(step===1){
   if(carrying&&carrying.live&&!carrying.spin){
    const held=view.space.held;
-   line=held?(held.swap>=0?'松手交换位置':'松手，轻轻放下'):'拖到桌上喜欢的位置';
-  }else if(focused>=0)line='轻点桌面空处，挪动供碟';
-  else if(chosen.length)line=chosen.length===diet.length?'满满一桌心意':'拖动供碟，随心摆放';
+   line=held?(held.swap>=0?tr('松手交换位置','Release to swap'):tr('松手，轻轻放下','Release to place')):tr('拖到桌上喜欢的位置','Drag to a spot on the table');
+  }else if(focused>=0)line=tr('轻点桌面空处，挪动供碟','Tap a free spot to move this dish');
+  else if(chosen.length)line=chosen.length===lang.diet.length?tr('满满一桌心意','A table full of wishes'):tr('拖动供碟，随心摆放','Drag any dish to move it');
  }
  if(cue.textContent!==line)cue.textContent=line;
  cue.classList.toggle('instruction',step===1&&(focused>=0||!!chosen.length));
@@ -107,7 +107,7 @@ function carryMove(e){
   pickUp(c);
  }
  if(c.spin){
-  wheel.pull((c.x-e.clientX)/Math.max(1,wheelWidth*.236),e.timeStamp);
+  wheel.pull((c.x-e.clientX)/Math.max(1,wheelWidth*tr(.236,.329)),e.timeStamp);
   drawWheel();return;
  }
  const x=e.clientX-c.dx,y=e.clientY-c.dy;

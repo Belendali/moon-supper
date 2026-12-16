@@ -128,7 +128,7 @@ function surfacePaper(){
 function boot(){
  if(started)return;
  try{changeTier(0)}catch(err){
-  try{changeTier(2)}catch(e){q('.waiting span').textContent='未能摆好祭台，请重新打开。';return}
+  try{changeTier(2)}catch(e){q('.waiting span').textContent=tr('未能摆好祭台，请重新打开。','Please reopen the page to try again.');return}
  }
  screen3d.addEventListener('webglcontextlost',e=>{
   e.preventDefault();lost=true;lossCount++;
@@ -137,7 +137,7 @@ function boot(){
  });
  screen3d.addEventListener('webglcontextrestored',()=>{
   lost=false;if(lossCount>1)return;
-  try{shaderBroken=false;changeTier(1);say('月色回来了。')}catch(err){changeTier(2)}
+  try{shaderBroken=false;changeTier(1);say(tr('月色回来了。','The moonlight is back.'))}catch(err){changeTier(2)}
  });
  window.addEventListener('resize',resizeApp);
  if(window.visualViewport){

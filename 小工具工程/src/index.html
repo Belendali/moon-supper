@@ -20,7 +20,7 @@
 </head>
 <body>
 <main id="supper" class="boot writing" aria-busy="true">
- <div class="stage" aria-label="月下祭台，拖动可稍稍移动视线" role="group">
+ <div class="stage" aria-label="月下祭台，拖动可稍稍移动视线" data-en-label="Moon altar. Drag to look around." role="group">
   <img class="still" src="./moonaltar.webp" width="810" height="1440" alt="月下空供桌，红香炉和一对彩烛在后，前方一碗清水映着月光。">
   <canvas class="world" aria-hidden="true"></canvas>
   <canvas class="simple" aria-hidden="true" hidden></canvas>
@@ -29,54 +29,55 @@
    <p class="sky-line"></p>
    <div class="wish spot" aria-live="polite"><span class="wish-line"></span><small></small></div>
    <button class="water spot" type="button" aria-label="轻点水碗，请月亮吃饭"></button>
-   <button class="lamp spot" type="button" aria-label="向左烛取火" hidden></button>
-   <button class="lamp spot" type="button" aria-label="向右烛取火" hidden></button>
-   <button class="incense spot" type="button" aria-label="点香炉，插香入炉" hidden></button>
+   <button class="lamp spot" type="button" aria-label="向左烛取火" data-en-label="Light the incense at the left candle" hidden></button>
+   <button class="lamp spot" type="button" aria-label="向右烛取火" data-en-label="Light the incense at the right candle" hidden></button>
+   <button class="incense spot" type="button" aria-label="点香炉，插香入炉" data-en-label="Place the incense in the burner" hidden></button>
    <button class="held-sticks spot" type="button" aria-label="拿香" hidden></button>
   </div>
   <h1 class="mark">
    <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/><path d="M9 25h26M12 29h20M16 33h12M13 21a9 9 0 0 1 18 0Z"/><path class="solid" d="M28 6q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5Z"/></svg>
-   <span>请月亮吃饭</span>
+   <span data-en="Dinner with the Moon">请月亮吃饭</span>
   </h1>
   <div class="tools live">
    <button type="button" class="return utility" aria-label="重新写心愿" hidden><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M4 11h10q6 0 6 6v2"/></svg></button>
+   <button type="button" class="language utility" lang="en" aria-label="Switch to English" title="Switch to English"><span>EN</span></button>
    <button type="button" class="sound utility" aria-label="关闭声音" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h3.2l5.2 4V5L7.2 9Z"/><path class="wave" d="M16 8.4a5.3 5.3 0 0 1 0 7.2M19 5.6a9.3 9.3 0 0 1 0 12.8"/><path class="mute" d="M16.7 9.5l5 5m0-5-5 5"/></svg></button>
   </div>
  </div>
  <i class="carried portrait" aria-hidden="true" hidden></i>
- <div class="waiting" role="status"><div><strong>请月亮吃饭</strong><span>正在铺开月光。若久未就绪，请重新打开。</span></div></div>
- <section class="stationery live" aria-label="一纸心愿">
+ <div class="waiting" role="status"><div><strong data-en="Dinner with the Moon">请月亮吃饭</strong><span data-en="Gathering moonlight… If the page stays here, try reloading.">正在铺开月光。若久未就绪，请重新打开。</span></div></div>
+ <section class="stationery live" aria-label="一纸心愿" data-en-label="Wish paper">
   <div class="letter">
    <canvas class="red-sheet" width="960" height="960" aria-hidden="true"></canvas>
    <canvas class="ink-trace" width="960" height="320" aria-hidden="true"></canvas>
-   <label class="ink"><textarea rows="1" maxlength="24" aria-label="自己的心愿" enterkeyhint="done" placeholder="写一句心愿" autocomplete="off" spellcheck="false"></textarea></label>
-   <button type="button" class="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 3m0-6v6h-6m6 3A8 8 0 0 1 6 17l-2-3m0 6v-6h6"/></svg>换一句</button>
+   <label class="ink"><textarea rows="1" maxlength="24" aria-label="自己的心愿" data-en-label="Your wish" enterkeyhint="done" placeholder="写一句心愿" autocomplete="off" spellcheck="false"></textarea></label>
+   <button type="button" class="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 3m0-6v6h-6m6 3A8 8 0 0 1 6 17l-2-3m0 6v-6h6"/></svg><span data-en="New wish">换一句</span></button>
   </div>
   <div class="packet" hidden>
    <div class="leaves" aria-hidden="true">
     <canvas class="bed"></canvas>
     <div class="hinge"><canvas class="recto"></canvas><canvas class="verso"></canvas></div>
    </div>
-   <button class="carry-letter" type="button" aria-label="将折好的心愿压在碗底" hidden></button>
+   <button class="carry-letter" type="button" aria-label="将折好的心愿压在碗底" data-en-label="Tuck the folded wish under the bowl" hidden></button>
   </div>
  </section>
  <footer class="tray live">
-  <section class="write" aria-label="收好心愿">
+  <section class="write" aria-label="收好心愿" data-en-label="Fold your wish">
    <p class="paper-message" role="status">轻点纸上的字，写下自己的心愿</p>
    <button type="button" class="commit next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 15-5 3 13-15 5Zm0 0 10 5 5-10"/></svg><span>折好心愿</span></button>
   </section>
-  <section class="offerings" aria-label="挑选供品" hidden>
-   <div class="catalog" role="group" aria-label="供品转轮，左右滑动挑选，拖到桌面空处自由摆放"></div>
+  <section class="offerings" aria-label="挑选供品" data-en-label="Choose offerings" hidden>
+   <div class="catalog" role="group" aria-label="供品转轮，左右滑动挑选，拖到桌面空处自由摆放" data-en-label="Swipe to browse. Drag offerings onto the table."></div>
    <div class="wheel-actions">
-    <button class="previous-food" type="button" aria-label="上一件供品"><svg viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></svg></button>
-    <p class="wheel-tip">左右挑选 · 自由拖放</p>
-    <button class="serve" type="button" hidden><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>摆好了</button>
-    <button class="next-food" type="button" aria-label="下一件供品"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg></button>
+    <button class="previous-food" type="button" aria-label="上一件供品" data-en-label="Previous offering"><svg viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></svg></button>
+    <p class="wheel-tip" data-en="Swipe to browse · Drag to place">左右挑选 · 自由拖放</p>
+    <button class="serve" type="button" hidden><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span data-en="All set">摆好了</span></button>
+    <button class="next-food" type="button" aria-label="下一件供品" data-en-label="Next offering"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg></button>
    </div>
   </section>
-  <section class="ritual" aria-label="上香祈福" hidden>
+  <section class="ritual" aria-label="上香祈福" data-en-label="Offer incense" hidden>
     <div class="poem" aria-live="polite">
-     <h2 class="postmark" hidden><span>月亮回信</span></h2>
+     <h2 class="postmark" hidden><span data-en="A note from the Moon">月亮回信</span></h2>
      <p class="verse"></p>
     </div>
     <button type="button" class="commit pray"><svg viewBox="0 0 24 24"><path d="M7 15 5 5M12 15V3M17 15l2-10M4 15h16q-1 7-8 7t-8-7Z"/></svg><span>借火点香</span></button>

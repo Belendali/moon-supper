@@ -8,7 +8,9 @@
 
 ## [在线试玩](https://belendali.github.io/moon-supper/)
 
-手机竖屏打开即可体验，桌面上也可以用鼠标操作。心愿只留在当前页面。需要离线体验时，下载 [请月亮吃饭.html](./请月亮吃饭.html)，再用浏览器打开。
+手机竖屏打开即可体验，桌面上也可以用鼠标操作。点右上角「EN」切换到英文，点「中」切回中文。心愿只留在当前页面。需要离线体验时，下载 [请月亮吃饭.html](./请月亮吃饭.html)，再用浏览器打开。
+
+**Dinner with the Moon** · [Play in your browser](https://belendali.github.io/moon-supper/) and tap **EN** at the top right. Write a wish, set the table and offer incense to receive a note from the Moon.
 
 1. **许愿**　点红纸上的字写下心愿，或点「换一句」。把纸折好，压在碗底。
 2. **摆供**　左右滑动，看看二十四件供品各自的寓意。把喜欢的供品拖到桌上，摆好后还能挪动。试试轻点水碗。

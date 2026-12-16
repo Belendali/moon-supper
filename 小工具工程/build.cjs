@@ -1,11 +1,11 @@
 const fs=require('fs'),path=require('path'),esbuild=require('esbuild'),zip=require('node:child_process').execFileSync;
 const read=n=>fs.readFileSync('src/'+n,'utf8');
-const script=['layout','ritual','altar','batch','food','world','text','controls','brush','paper','wheel','placing','glow','flat','play'].map(n=>read(n+'.js')).join('\n');
+const script=['layout','ritual','altar','batch','food','world','text','controls','brush','paper','wheel','placing','language','glow','flat','play'].map(n=>read(n+'.js')).join('\n');
 const options={stdin:{contents:script,sourcefile:'supper.js',resolveDir:process.cwd()},write:false,bundle:true,minify:true,target:['chrome61','es2017'],format:'iife',legalComments:'none',define:{'process.env.NODE_ENV':'"production"'}};
 const license='/* '+fs.readFileSync('node_modules/three/LICENSE','utf8')+' */\n';
 const code=license+esbuild.buildSync(options).outputFiles[0].text;
 const strokes=require('./brush-data.cjs')();
-const html=read('index.html'),css=read('moon.css');
+const html=read('index.html'),css=read('lettering.css')+'\n'+read('moon.css');
 const out=fs.mkdtempSync(path.resolve('node_modules/.build-'));
 for(const name of ['food.webp','moonaltar.webp'])fs.copyFileSync('src/'+name,out+'/'+name);
 for(const [n,txt] of [['index.html',html],['moon.css',css],['ink.js',strokes],['moon.js',code]])fs.writeFileSync(out+'/'+n,txt);
