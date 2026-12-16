@@ -142,23 +142,26 @@ function updateRitual(){
  root.classList.toggle('praying',praying);
  root.classList.toggle('in-rite',step===2&&!finished);
  root.classList.toggle('receiving',awaiting);
- let action=tr('借火点香','Light incense'),title='',line='';
+ let action=tr('借火点香','Light incense');
  if(finished){
   verse.textContent=replyFor(moonNote);
   action=tr('再许一个愿','Make another wish');
  }else if(bowing){
-  verse.textContent=tr('向月三拜 · 轻点香或向下划','Tap the incense or swipe down to bow');
   const [name,enName,words,enWords]=bows[rite.count];
-  title=action=tr(name,enName);line=tr(words,enWords);
+  action=tr(name,enName);
+  const gesture=tr('向月三拜 · 轻点香或向下划','Tap the incense or swipe down to bow');
+  // In reduced motion each bow lasts only 290 ms. Keep its verse up while waiting.
+  verse.textContent=phase==='bowing'||reduced?tr(words,enWords):gesture;
+  bundle.setAttribute('aria-description',gesture);
  }else if(planting){
-  verse.textContent=tr('三拜礼成 · 轻点香炉或向上送香','Tap the burner or slide the incense up');
-  title=tr('三拜礼成','Three bows');line=tr('香入炉，愿随烟起。','Let your wish rise with the smoke.');
+  verse.textContent=phase==='planting'&&!reduced?tr('香入炉，愿随烟起。','Let your wish rise with the smoke.'):
+   tr('三拜礼成 · 轻点香炉或向上送香','Tap the burner or slide the incense up');
   action=tr('插香入炉','Place incense');
  }else{
-  verse.textContent=tr('轻点任一烛火，或把香移过去','Tap a flame or drag the incense to it');
-  title=tr('借火','Candlelight');line=tr('借一缕烛火，照亮心愿。','Borrow a flame to light your wish.');
+  verse.textContent=phase==='lighting'&&!reduced?tr('借一缕烛火，照亮心愿。','Borrow a flame to light your wish.'):
+   tr('轻点任一烛火，或把香移过去','Tap a flame or drag the incense to it');
  }
- if(step===2)setMoon(title,line);
+ if(!bowing)bundle.removeAttribute('aria-description');
  cueLine();
  prayerButton.querySelector('span').textContent=action;
  prayerButton.querySelector('svg').style.display=finished||bowing?'none':'';
@@ -194,8 +197,9 @@ function goStep(i){
  q('.write').hidden=i!==0;q('.offerings').hidden=i!==1;ritual.hidden=i!==2;
  root.classList.toggle('writing',i===0);
  root.classList.toggle('laying',i===1);
- if(i===0){unfoldPaper();setMoon()}
+ if(i===0)unfoldPaper();
  if(i===1)note(null);
+ else setMoon();
  syncFood();updateRitual();
  if(i!==1){viewX=viewY=0;glints.length=0}
  resizeApp();

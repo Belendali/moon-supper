@@ -13,13 +13,22 @@ for(const side of [-1,1])for(const reduced of [false,true]){
  assert.equal(cycle.begin(),false);
  cycle.reset(true);cycle.advance(1,reduced);
  const run=()=>{
-  const events=[];let deepest=0;
+  const events=[];let deepest=0,previousAngle=cycle.frame(reduced).moonAngle;
   assert.equal(cycle.begin(side),true);
   assert.equal(cycle.begin(side),false,'ignore double taps during a motion');
   for(let i=0;i<260&&cycle.busy;i++){
    const event=cycle.advance(1/60,reduced);
    const frame=cycle.frame(reduced);
    if(event)events.push(event);
+   assert.ok(frame.moonAngle>=previousAngle,'the moon never rolls back between bows');
+   if(reduced||frame.phase!=='bowing'){
+    assert.equal(frame.moonAngle,reduced?0:cycle.count*Math.PI/9);
+    assert.equal(frame.moonPulse,0);
+   }else{
+    assert.ok(frame.moonAngle<=(cycle.count+1)*Math.PI/9);
+    if(event==='dip')assert.ok(frame.moonPulse>.9,'halo is bright at the bottom of the bow');
+   }
+   previousAngle=frame.moonAngle;
    const paths=incensePaths(camera,frame,0,true);
    for(const p of paths)assert.ok(Math.abs(p.foot.distanceTo(p.tip)-2.045)<.00001,'stick length');
    if(event==='fire'){
@@ -35,6 +44,9 @@ for(const side of [-1,1])for(const reduced of [false,true]){
  };
  assert.deepEqual(run(),['fire','burning']);
  for(let i=1;i<=3;i++){
+  cycle.preview=.63;
+  assert.equal(cycle.frame(reduced).moonAngle,reduced?0:(i-1)*Math.PI/9,'a tentative swipe does not turn the moon');
+  cycle.preview=0;
   assert.equal(cycle.phase,'bow');assert.deepEqual(run(),['dip','risen']);assert.equal(cycle.count,i);
  }
  assert.equal(cycle.phase,'offer');assert.deepEqual(run(),['ash','settled']);
@@ -42,7 +54,7 @@ for(const side of [-1,1])for(const reduced of [false,true]){
  for(const path of incensePaths(camera,cycle.frame(),0,true)){
   assert.ok(path.foot.y<2.75&&Math.abs(path.foot.z+3.03)<.01&&path.ember===1);
  }
- cycle.reset();assert.equal(cycle.frame().active,false);
+ cycle.reset();assert.equal(cycle.frame().active,false);assert.equal(cycle.frame().moonAngle,0);
 }
 trial.begin();trial.advance(3,false);
 for(let i=0;i<4;i++){trial.begin();trial.advance(3,false)}

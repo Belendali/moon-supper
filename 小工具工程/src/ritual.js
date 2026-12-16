@@ -47,10 +47,14 @@ class Rite{
   const flare=light?incenseEase((e-.28)/.1)*(1-incenseEase((e-.48)/.16)):0;
   let bow=phase==='bow'?this.preview:0;
   if(phase==='bowing')bow=(this.from+(1-this.from)*incenseEase(e/.44))*(1-incenseEase((e-.54)/.46));
+  // Only a committed bow moves the moon. Each new turn starts where the last one ended.
+  const turn=phase==='bowing'&&!reduced?incenseEase((e-.08)/.88):0;
+  const moonAngle=reduced?0:(this.count+turn)*Math.PI/9;
+  const moonPulse=Math.sin(Math.PI*turn);
   const plant=phase==='planting'?(this.from+(1-this.from)*incenseEase(e/.71)):
                phase==='offer'?this.preview:phase==='done'?1:0;
   const settle=phase==='planting'?incenseEase((e-.68)/.23):phase==='done'?1:0;
-  return {active,aim,heat,flare,bow:bow*(reduced?.28:1),plant,settle,
+  return {active,aim,heat,flare,bow:bow*(reduced?.28:1),plant,settle,moonAngle,moonPulse,
           raise:incenseEase(this.raised),side:this.side,phase};
  }
 }

@@ -7,6 +7,7 @@ function createTable(renderer,lite=false){
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), PI=Math.PI,TAU=PI*2, {cos,sin,sqrt,exp,pow,max,min,abs}=Math;
 const clamp=(a,b=0,c=1)=>min(c,max(a,b)), ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 const sunset={value:0},clock={value:0},prayer={value:0},waterMotion={value:0},waveTime={value:-10},screen={value:new T.Vector3(1,1,1)},focus={value:new T.Vector2(.5,.16)};
+const lunar={value:new T.Vector2()};
 const rgb=h=>new T.Color(h).convertLinearToSRGB();
 scene=new T.Scene();cam=new T.PerspectiveCamera(42.5,9/16,.08,60);scene.add(cam);
 const group=(par=scene,x=0,y=0,z=0)=>{let o=new T.Group();par.add(o);o.position.set(x,y,z);return o};
@@ -17,10 +18,24 @@ float softNoise(vec2 p){vec2 a=floor(p), b=fract(p); b=b*b*(3.-2.*b);return mix(
 `;
 const fullV=`varying vec2 U;void main(){U=uv;gl_Position=vec4(position.xy,1.,1.);}`;
 function screenFx(shader,after=false){
- let m=mesh(scene,new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{t:clock,pr:prayer,evening:sunset,screen,focus},vertexShader:fullV,fragmentShader:noise+`varying vec2 U;uniform float t,pr,evening;uniform vec3 screen;uniform vec2 focus; `+shader,transparent:after,depthWrite:false,depthTest:false}));
+ let m=mesh(scene,new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{t:clock,pr:prayer,evening:sunset,screen,focus,lunar},vertexShader:fullV,fragmentShader:noise+`varying vec2 U;uniform float t,pr,evening;uniform vec3 screen;uniform vec2 focus; `+shader,transparent:after,depthWrite:false,depthTest:false}));
  m.renderOrder=after?4000:-500;m.frustumCulled=false;if(after&&lite)m.visible=false;
 }
 screenFx(`
+uniform vec2 lunar;
+// Warm, powdery markings on a turning sphere. The light stays above the altar.
+vec3 moonSurface(vec2 p, vec3 base){
+ vec3 n=vec3(p,sqrt(max(0.,1.-dot(p,p))));
+ vec3 axis=vec3(0.,.6,.8);
+ float c=cos(lunar.x),s=sin(lunar.x);
+ vec3 q=c*n-s*cross(axis,n)+(1.-c)*axis*dot(axis,n);
+ vec2 uv=q.xy+vec2(.21,-.14)*q.z;
+ float wash=softNoise(uv*2.7+2.3)*.62+softNoise(uv*6.4)*.27+softNoise(uv*19.)*.11;
+ float sea=smoothstep(.39,.73,wash);
+ float shade=smoothstep(-.65,.97,dot(n,vec3(.58,.79,-.17)));
+ vec3 ochre=vec3(.045,.11,.155)*sea+vec3(.016,.084,.10)*shade;
+ return base+lunar.y*(vec3(.028,.041,.057)-ochre);
+}
 void main(){
  vec2 uv=vec2(U.x,1.-U.y*screen.y/screen.z);
  float y=uv.y+.031*(softNoise(5.*uv)-.5)+.023*(softNoise(uv*vec2(6.,3.))-.5);
@@ -57,6 +72,7 @@ void main(){
  float edge=1.-smoothstep(r-.002,r+.0035,dist+(grain-.5)*.003);
  vec3 disk=mix(vec3(1.,.949,.821),vec3(1.,.874,.672),smoothstep(-r,r,d.y)*.63);
  disk+=(softNoise(d*43.)-.5)*.014;
+ if(lunar.y>0.&&edge>0.)disk=moonSurface(d/r,disk);
  disk=mix(disk,vec3(1.,.989,.91),.35*smoothstep(r-.03,r,dist));
  gl_FragColor=vec4(mix(col,disk,edge),1.);
 }`);

@@ -36,9 +36,11 @@ function draw(t,gaze,lift,pose,reduce,paper){
  clock.value=t;
  const nod=reduce?0:bow;
  prayer.value=heat*(.31+.69*bow);
+ lunar.value.set(pose.moonAngle,pose.raise);
  cam.position.set(.94*gaze,5.65+lift*.35-.22*nod,13.5-abs(gaze)*.052-.27*nod);
  cam.lookAt(.048*gaze,2.60+lift*.012-.50*nod,0);cam.updateMatrixWorld();
- focus.value.set(.5+.088*gaze*.5625*field/width,.156+.012*lift-.019*nod);
+ // Keep the entire rotating halo in frame as the viewer bows.
+ focus.value.set(.5+.088*gaze*.5625*field/width,.156+.012*lift);
  waterMotion.value=-.093*gaze;
  projection[0]=50+8.8*gaze;projection[1]=100*focus.value.y;
  projectSlot(2,0,.339,3.55);

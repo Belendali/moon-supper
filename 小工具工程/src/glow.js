@@ -51,17 +51,28 @@ function lightFrame(points){
  light.setTransform(glowDpr,0,0,glowDpr,0,0);
  light.clearRect(0,0,w,h);
  light.globalCompositeOperation='source-over';light.globalAlpha=1;
- // A hairline lunar halo with small breaks and wandering gold points.
- const radius=H*(.138+warm*.005+.0018*Math.sin(a*.85));
- light.lineWidth=.72*s;
- light.strokeStyle='rgba(255,247,199,.58)';
- for(const side of [1,-1]){
-  light.beginPath();light.arc(mx,my,radius,side===1?-.98:Math.PI-.98,side===1?1.03:Math.PI+1.03);light.stroke();
+ // The gold arcs and their stars travel with the moon, even in the 2D view.
+ const {moonAngle,moonPulse}=motion;
+ const radius=H*(.138+warm*.005+.0018*Math.sin(a*.85)+.003*moonPulse);
+ if(moonPulse>.001){
+  const halo=light.createRadialGradient(mx,my,0,mx,my,radius*1.36);
+  halo.addColorStop(0,'rgba(255,252,220,.20)');
+  halo.addColorStop(.62,'rgba(255,244,201,.34)');
+  halo.addColorStop(.73,'rgba(255,235,160,.48)');
+  halo.addColorStop(1,'rgba(255,229,167,0)');
+  light.globalAlpha=moonPulse;light.fillStyle=halo;
+  light.fillRect(mx-1.36*radius,my-1.36*radius,2.72*radius,2.72*radius);
+ }
+ light.lineWidth=(.72+.54*moonPulse)*s;
+ light.strokeStyle='#fff7c7';light.globalAlpha=.58+moonPulse*.39;
+ for(const side of [0,Math.PI]){
+  const start=side+moonAngle;
+  light.beginPath();light.arc(mx,my,radius,start-.98,start+1.03);light.stroke();
  }
  for(const side of [0,Math.PI]){
   const alpha=.56+.25*Math.cos(a*1.7);
-  const angle=side+.35*Math.sin(a*.37);
-  sparkle(mx+radius*Math.cos(angle),my+radius*Math.sin(angle),5.1*s,alpha+.15);
+  const angle=side+moonAngle+(.35-.28*motion.raise)*Math.sin(a*.37);
+  sparkle(mx+radius*Math.cos(angle),my+radius*Math.sin(angle),(5.1+3*moonPulse)*s,Math.min(1,alpha+.15+.48*moonPulse));
  }
  for(let i=0;i<Math.min(100,Math.ceil(36*w/H)+14);i++){
   const x=w*((i*.618034+.017)%1);
