@@ -153,13 +153,17 @@ p,h1,h2,dl,dt,dd{margin:0}
 .ink textarea{font:600 24px/1.4 "Kaiti SC","STKaiti","KaiTi","Songti SC","Noto Serif CJK SC",serif;letter-spacing:.06em;flex:none;width:76%;color:#261a20;caret-color:#351b21;resize:none;overflow:hidden;outline:none;display:block;border:0;border-radius:0;background:transparent;padding:0;text-align:center;-webkit-user-select:text;user-select:text;word-break:break-all;white-space:pre-wrap;-webkit-appearance:none}
 .ink textarea::placeholder{color:#603130}
 .ink textarea::selection{background:#ffe8c590;color:#2e1b22}
-.paper-tools{display:flex;align-items:center;justify-content:center;width:100%;max-width:410px;font-size:14px}
-.paper-tools .again,.paper-tools .dictate{display:flex;align-items:center;justify-content:center;min-height:44px;flex:1;letter-spacing:.05em;color:#374b65;white-space:nowrap}
-.paper-tools .again svg,.paper-tools .dictate svg{width:17px;height:17px;margin-right:5px}
-.paper-tools .next{min-width:0;width:39%;max-width:155px;flex:none;padding:0 10px;white-space:nowrap;letter-spacing:.09em}
+/* Keep the controls below even a three-line wish, clear of the corner print. */
+.paper-tools{position:absolute;top:68%;left:50%;transform:translateX(-50%);display:flex;width:68%;max-width:200px;height:22%;min-height:44px;font-size:13px;font-size:clamp(12px,calc(var(--paper) * .052),14px);color:#391719;cursor:default}
+.paper-tools:after{content:"";position:absolute;top:50%;left:50%;width:4px;height:4px;background:#882f2ccc;transform:translate(-50%,-50%) rotate(45deg);pointer-events:none}
+.paper-tools button{display:flex;align-items:center;justify-content:center;flex:1;letter-spacing:.04em;white-space:nowrap;outline-offset:-4px}
+.paper-tools svg{width:1.17em;height:1.17em;margin-right:.28em}
+.compact .paper-tools svg{display:none}
 .paper-tools .listening svg{animation:breathe .75s infinite alternate}
 @keyframes breathe{to{filter:drop-shadow(0 0 4px #ffe79f);transform:scale(1.17)}}
 .write,.ritual{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%}
+.write{bottom:18px}
+.write .next{min-width:0;width:39%;max-width:155px;flex:none;padding:0 10px;white-space:nowrap;letter-spacing:.09em}
 .paper-message{font-size:14px;letter-spacing:.06em;color:#414d68;margin-bottom:10px}
 .next,.pray{display:flex;align-items:center;justify-content:center;letter-spacing:.16em;padding:0 23px}
 .next:enabled,.in-rite .pray:enabled{background:linear-gradient(145deg,#e78486,#ba576e);text-shadow:none;box-shadow:0 3px 7px #81344c30,inset 0 1px 3px #ffbda9}
@@ -212,7 +216,7 @@ p,h1,h2,dl,dt,dd{margin:0}
 .in-rite .pray:disabled{color:#fff6d9;background:linear-gradient(150deg,#d67555,#bc5140);border:none;opacity:.76}
 @media(hover:hover){
  .utility:hover:before{background:rgba(255,252,222,.18)}
- .paper-tools .again:hover,.paper-tools .dictate:hover{color:#922343}
+ .paper-tools button:hover{color:#270e15;text-decoration:underline;text-underline-offset:.28em}
  .pick:hover .portrait{filter:drop-shadow(0 0 6px #fff2bf)}
  .previous-food:hover,.next-food:hover{color:#ac4260}
  .commit:hover:not(:disabled){transform:translateY(-1px)}
@@ -225,18 +229,17 @@ p,h1,h2,dl,dt,dd{margin:0}
  .serve{height:31px;width:119px;font-size:14px}
  .paper-message{font-size:13px;margin-bottom:6px}
  .next,.pray{height:39px}
- .paper-tools{font-size:13px}
+ .write{bottom:12px}
  .wish small{font-size:11px;line-height:1.32}
 }
 @media(max-width:353px){
- .paper-tools .next{font-size:14px}
- .paper-tools .next svg{margin-right:4px}
+ .write .next{font-size:14px}
+ .write .next svg{margin-right:4px}
  .pick{letter-spacing:normal}
  .pick small{letter-spacing:normal}
 }
 @media(max-height:525px){
- .paper-tools{font-size:12px}
- .paper-tools svg{margin-right:2px}
+ .write{bottom:4px}
  #supper.writing:not(.folded){--foot:80px}
  .writing:not(.folded) .stage .tools,.writing:not(.folded) .stage .mark{display:none}
  .mark span,.sky-line{display:none}
@@ -245,6 +248,7 @@ p,h1,h2,dl,dt,dd{margin:0}
  .answered .postmark{margin:0;line-height:1.4}
 }
 #supper.keyboard{--bt:0px;--foot:80px}
+.keyboard .write{bottom:0}
 .keyboard .tools,.keyboard .mark{visibility:hidden}
 .keyboard .paper-message{font-size:12px;margin-bottom:4px}
 @media(prefers-reduced-motion:reduce){

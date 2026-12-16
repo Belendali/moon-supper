@@ -127,6 +127,7 @@ function placePage(height,typing){
  const size=Math.floor(Math.min(width*.666,Math.max(322,artHeight*.376),tight?Math.max(144,(available-85)*.90):artHeight*.436));
  paper.y=tight?Math.round((available-81)*.5):Math.round(visualHeight-artHeight*.703+size*.5);
  paper.size=size;
+ letter.classList.toggle('compact',size<196);
  root.style.setProperty('--paper',size+'px');
  root.style.setProperty('--paper-y',paper.y+'px');
  if(step===0)showInk();
@@ -181,7 +182,6 @@ function beginFold(){
  }
  if(brushRun)brushRun.fold=false;
  signedFace=inkSnapshot();
- q('.again').hidden=speakButton.hidden=true;
  paper.state='folding';paper.progress=0;paper.part=-1;
  foldAt(0);letter.hidden=true;packet.hidden=false;
  next.disabled=true;next.hidden=true;
@@ -193,7 +193,6 @@ function unfoldPaper(){
  root.classList.remove('folded','tucking');
  plateFocus(false);
  letter.hidden=false;packet.hidden=true;letterHandle.hidden=true;
- q('.again').hidden=speakButton.hidden=false;
  next.hidden=false;next.querySelector('span').textContent='折好心愿';
  paperLine.textContent=paperIntro;
  syncText();
@@ -291,6 +290,6 @@ words.addEventListener('focus',()=>{
 words.addEventListener('keydown',e=>{
  if(!e.isComposing&&e.keyCode!==229&&e.key==='Enter'){e.preventDefault();words.blur()}
 });
-letter.addEventListener('click',e=>{if(!e.target.closest('button,textarea')){words.focus();if(category>=0)words.select()}});
+letter.addEventListener('click',e=>{if(!e.target.closest('.paper-tools,textarea')){words.focus();if(category>=0)words.select()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeaking()});
 tintPaper();
