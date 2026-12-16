@@ -2,7 +2,6 @@ let renderer=null,shaderBroken=false,started=false,visible=true,rafId=0,lastFram
 const pose=new Float32Array(82);
 function resizeApp(){
  if(carrying||incenseDrag||paper.grip)cancelMovement();
- if(mode)fitDialog();
  const vv=window.visualViewport,typing=vv&&Math.abs(vv.scale-1)<.02&&vv.height<innerHeight-80;
  const height=Math.max(230,typing?Math.round(vv.height):innerHeight);
  root.classList.toggle('keyboard',!!typing);
@@ -85,7 +84,7 @@ function animate(now){
  rafId=0;
  if(!visible||!view)return;
  rafId=requestAnimationFrame(animate);
- if(mode||document.hidden){lastFrame=0;return}
+ if(document.hidden){lastFrame=0;return}
  advanceInk(now);
  const span=tier===0?32:tier===1?38:40;
  if(lastFrame&&now-lastFrame<span-.6)return;

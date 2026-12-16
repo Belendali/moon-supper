@@ -159,7 +159,7 @@ function inkTo(position){
 function writeInk(animate,arrival=false){
  leaveInk();
  const text=words.value.trim();
- if(!text||step||paper.state!=='open'||document.activeElement===words||recognition)return;
+ if(!text||step||paper.state!=='open'||document.activeElement===words)return;
  inkContext.clearRect(0,0,brushLayer.width,brushLayer.height);
  showInk();
  brushRun=planInk(text);

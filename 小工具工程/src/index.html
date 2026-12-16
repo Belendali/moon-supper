@@ -41,7 +41,6 @@
   <div class="tools live">
    <button type="button" class="return utility" aria-label="重新写心愿" hidden><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M4 11h10q6 0 6 6v2"/></svg></button>
    <button type="button" class="sound utility" aria-label="关闭声音" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h3.2l5.2 4V5L7.2 9Z"/><path class="wave" d="M16 8.4a5.3 5.3 0 0 1 0 7.2M19 5.6a9.3 9.3 0 0 1 0 12.8"/><path class="mute" d="M16.7 9.5l5 5m0-5-5 5"/></svg></button>
-   <button type="button" class="help utility" aria-label="怎么玩"><svg viewBox="0 0 24 24"><path d="M8 8.4a4 4 0 0 1 8 0c0 3.5-4 3.1-4 6.1"/><circle cx="12" cy="18.3" r=".72" class="solid"/></svg></button>
   </div>
  </div>
  <i class="carried portrait" aria-hidden="true" hidden></i>
@@ -51,10 +50,7 @@
    <canvas class="red-sheet" width="960" height="960" aria-hidden="true"></canvas>
    <canvas class="ink-trace" width="960" height="320" aria-hidden="true"></canvas>
    <label class="ink"><textarea rows="1" maxlength="24" aria-label="自己的心愿" enterkeyhint="done" placeholder="写一句心愿" autocomplete="off" spellcheck="false"></textarea></label>
-   <div class="paper-tools">
-    <button type="button" class="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 3m0-6v6h-6m6 3A8 8 0 0 1 6 17l-2-3m0 6v-6h6"/></svg>换一句</button>
-    <button type="button" class="dictate" aria-label="说一句心愿"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5.5 10v1.5a6.5 6.5 0 0 0 13 0V10M12 18v3.5m-3 0h6"/></svg><span>说一句</span></button>
-   </div>
+   <button type="button" class="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 3m0-6v6h-6m6 3A8 8 0 0 1 6 17l-2-3m0 6v-6h6"/></svg>换一句</button>
   </div>
   <div class="packet" hidden>
    <div class="leaves" aria-hidden="true">
@@ -87,22 +83,6 @@
   </section>
   <p class="message" role="status" hidden></p>
  </footer>
- <div class="shade" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="heading">
-   <button type="button" class="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-   <h2 id="heading">请月亮吃饭</h2>
-   <section class="guide">
-    <p class="verse">月亮只尝水里的倒影。<br>桌上的，留给你和惦记的人。</p>
-    <dl>
-     <div><dt>许愿</dt><dd>用纸上的心愿，点「换一句」，或点文字改写。点「说一句」若弹出键盘，可用键盘的麦克风听写。折好后把纸拖向水碗，或轻点碗沿。</dd></div>
-     <div><dt>摆供</dt><dd>左右拨动转轮，月亮会讲起正中这件供品的寓意。把供品拖到桌上喜欢的位置，或轻点自动摆上。拖动供碟可挪位、交换。再点下方带勾的供品可撤下。</dd></div>
-     <div><dt>祈福</dt><dd>点烛火取火。点香或向下划，每次一拜。三拜后点香炉或向上推，插好香，读月亮的回信。也可以依次点下方按钮。</dd></div>
-    </dl>
-    <p class="fine">这场日常祈福取意于民间供月习俗。<br>心愿只留在这次体验里。</p>
-    <button type="button" class="understood commit">回到祭台</button>
-   </section>
-  </div>
- </div>
 </main>
 <script defer src="./ink.js"></script>
 <script defer src="./moon.js"></script>

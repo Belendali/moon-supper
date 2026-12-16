@@ -1,6 +1,6 @@
 // A wish can be edited directly on the unfolded sheet.
 const letter=q('.letter'),page=q('.red-sheet'),packet=q('.packet'),leaves=q('.leaves'),hinge=q('.hinge');
-const paperLine=q('.paper-message'),speakButton=q('.dictate'),letterHandle=q('.carry-letter');
+const paperLine=q('.paper-message'),again=q('.again'),letterHandle=q('.carry-letter');
 const paper={state:'open',size:0,y:0,dx:0,dy:0,progress:0,part:-1,grip:null,lift:0,slide:-1};
 const paperIntro='轻点纸上的字，写下自己的心愿';
 const makePage=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -42,60 +42,6 @@ function tintPaper(){
  c.putImageData(pixels,0,0);
 }
 
-// Text is editable in place, including when a phone keyboard supplies dictation.
-let recognition=null,voiceTimer=0,canDictate=false,voiceText='',inkSize=0,inkWidth=.75;
-const Recognizer=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(Recognizer&&Recognizer.prototype&&typeof Recognizer.available==='function'&&'processLocally' in Recognizer.prototype){
- try{
-  Recognizer.available({langs:['zh-CN'],processLocally:true}).then(status=>{canDictate=status==='available'}).catch(()=>{});
- }catch(err){}
-}
-function stopSpeaking(message){
- const s=recognition;
- recognition=null;clearTimeout(voiceTimer);
- if(s){
-  try{s.abort()}catch(err){}
-  syncText();
- }
- speakButton.classList.remove('listening');speakButton.lastElementChild.textContent='说一句';
- speakButton.setAttribute('aria-label','说一句心愿');
- if(paper.state==='open')paperLine.textContent=message||paperIntro;
-}
-function useKeyboard(){
- words.focus();words.select();
- paperLine.textContent='可用键盘上的麦克风听写，也可以打字';
-}
-function speakWish(){
- if(paper.state!=='open'||mode)return;
- if(recognition){stopSpeaking();return}
- if(!canDictate){useKeyboard();return}
- words.blur();
- const initial=words.value,initialKind=category;
- try{
-  const s=new Recognizer();s.processLocally=true;
-  if(!s.processLocally){useKeyboard();return}
-  recognition=s;voiceText='';s.lang='zh-CN';s.interimResults=true;s.continuous=false;
-  const failed=()=>{
-   if(s!==recognition)return;
-   words.value=initial;category=initialKind;syncText();
-   stopSpeaking('这次没听清，试试键盘听写或打字');
-  };
-  s.onresult=e=>{
-   if(s!==recognition)return;
-   let transcript='';
-   for(let i=0;i<e.results.length;i++)transcript+=e.results[i][0].transcript;
-   if(!transcript.trim())return;
-   voiceText=transcript.trim().replace(/[\r\n]/g,'').slice(0,24);words.value=voiceText;category=-1;syncText();
-   if(e.results[e.results.length-1].isFinal)stopSpeaking('心愿已写好，轻点文字可以修改');
-  };
-  s.onend=()=>{if(s===recognition)voiceText?stopSpeaking():failed()};
-  s.onerror=s.onnomatch=failed;
-  s.start();voiceTimer=setTimeout(()=>{if(s===recognition)voiceText?stopSpeaking():failed()},15000);
-  speakButton.classList.add('listening');speakButton.lastElementChild.textContent='说好了';
-  speakButton.setAttribute('aria-label','停止听写');
-  paperLine.textContent='月亮在听，慢慢说就好。';
- }catch(err){stopSpeaking();useKeyboard()}
-}
 function fitWriting(){
  const size=paper.size;if(size<=0||step!==0||letter.hidden)return;
  const parts=words.value.split('\n').map(line=>Array.from(line).length);
@@ -104,9 +50,9 @@ function fitWriting(){
  // box if a compact screen needs smaller lettering.
  const rows=parts.length>1?parts.length:Math.max(1,Math.ceil(n/10));
  const columns=parts.length>1?Math.max(...parts):Math.max(1,Math.ceil(n/rows));
- inkSize=Math.min(38,size*(rows===1?.115:rows===2?.088:.083),size*.702/columns);
+ let inkSize=Math.min(38,size*(rows===1?.115:rows===2?.088:.083),size*.702/columns);
  // Narrow the line for longer wishes so the last character never sits alone.
- inkWidth=rows===1?.76:Math.min(.76,(columns+.35)*1.06*inkSize/size);
+ const inkWidth=rows===1?.76:Math.min(.76,(columns+.35)*1.06*inkSize/size);
  for(let i=0;i<5;i++){
   const font=Math.max(16,inkSize),scale=inkSize/font;
   words.style.fontSize=font+'px';
@@ -127,7 +73,6 @@ function placePage(height,typing){
  const size=Math.floor(Math.min(width*.666,Math.max(322,artHeight*.376),tight?Math.max(144,(available-85)*.90):artHeight*.436));
  paper.y=tight?Math.round((available-81)*.5):Math.round(visualHeight-artHeight*.703+size*.5);
  paper.size=size;
- letter.classList.toggle('compact',size<196);
  root.style.setProperty('--paper',size+'px');
  root.style.setProperty('--paper-y',paper.y+'px');
  if(step===0)showInk();
@@ -173,8 +118,8 @@ function foldAt(f){
  packet.style.transform='rotate('+(press*45)+'deg) scale('+(1-press*.32)+')';
 }
 function beginFold(){
- if(paper.state!=='open'||!cleanWish()||mode)return;
- stopSpeaking();words.blur();
+ if(paper.state!=='open'||!cleanWish())return;
+ words.blur();
  if(brushRun&&brushRun.custom&&!brushRun.fold){
   brushRun.fold=true;
   paperLine.textContent='让墨迹慢慢落定。';
@@ -188,7 +133,6 @@ function beginFold(){
  paperLine.textContent='一折，收好心意。';tone(523.25,0,.32);tap();
 }
 function unfoldPaper(){
- stopSpeaking();
  Object.assign(paper,{state:'open',dx:0,dy:0,lift:0,slide:-1,grip:null,progress:0,part:-1});
  root.classList.remove('folded','tucking');
  plateFocus(false);
@@ -199,7 +143,7 @@ function unfoldPaper(){
 }
 function plateFocus(on){bowl.classList.toggle('target',on)}
 function putAway(){
- if(paper.state!=='folded'||mode)return;
+ if(paper.state!=='folded')return;
  paper.state='placing';paper.progress=0;paper.grip=null;
  paperLine.textContent='让这一碗月光，替你收好。';
  root.classList.add('tucking');
@@ -271,25 +215,26 @@ letterHandle.addEventListener('pointerup',e=>{
  if(moved&&paper.dy>artHeight*.167&&Math.abs(paper.dx)<artWidth*.34)putAway();
 });
 letterHandle.addEventListener('click',putAway);
-for(const button of [next,speakButton,q('.again')])button.addEventListener('pointerdown',e=>{
+for(const button of [next,again])button.addEventListener('pointerdown',e=>{
  if(document.activeElement===words&&e.isPrimary)e.preventDefault();
 });
 next.addEventListener('click',()=>paper.state==='folded'?putAway():beginFold());
-q('.again').addEventListener('click',()=>{words.blur();sampleWish(sample+1);tone(notes[category],0,.42)});
-speakButton.addEventListener('click',speakWish);
+again.addEventListener('click',()=>{
+ words.blur();paperLine.textContent=paperIntro;
+ sampleWish(sample+1);tone(notes[category],0,.42);
+});
 words.addEventListener('input',()=>{
- stopSpeaking();category=-1;
+ category=-1;
  if(/[\r\n]/.test(words.value))words.value=words.value.replace(/[\r\n]/g,'');
  syncText();
 });
 words.addEventListener('blur',()=>{if(paper.state==='open'&&!step)writeInk(category<0)});
 words.addEventListener('focus',()=>{
- stopSpeaking();leaveInk();
+ paperLine.textContent=paperIntro;leaveInk();
  if(category>=0){words.select();requestAnimationFrame(()=>{if(document.activeElement===words&&category>=0)words.select()})}
 });
 words.addEventListener('keydown',e=>{
  if(!e.isComposing&&e.keyCode!==229&&e.key==='Enter'){e.preventDefault();words.blur()}
 });
-letter.addEventListener('click',e=>{if(!e.target.closest('.paper-tools,textarea')){words.focus();if(category>=0)words.select()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeaking()});
+letter.addEventListener('click',e=>{if(!e.target.closest('button,textarea')){words.focus();if(category>=0)words.select()}});
 tintPaper();

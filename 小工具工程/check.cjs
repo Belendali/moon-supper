@@ -222,7 +222,7 @@ const samples=code.slice(code.indexOf('const cleanWish='),code.indexOf('function
  code.slice(code.indexOf('function sampleWish('),code.indexOf('function note('));
 const order=code.match(/wishOrder=\[[^\]]+\]/)[0];
 const app=vm.runInNewContext(labels+'\n'+selection+'\nconst '+order+',words={}; let category,sample;'+samples+
- '\n({wheelOrder, startDish, OfferingWheel, cleanWish, pick(i){sampleWish(i);return words.value}})',{stopSpeaking(){},syncText(){}});
+ '\n({wheelOrder, startDish, OfferingWheel, cleanWish, pick(i){sampleWish(i);return words.value}})',{syncText(){}});
 assert.equal(app.pick(0),'愿家人平安');
 assert.equal(new Set(Array.from({length:12},(_,i)=>app.pick(i))).size,12);
 assert.equal(app.pick(0),app.pick(12));
@@ -263,7 +263,7 @@ const ctx={save(){},restore(){},translate(){},scale(){},stroke(){drawn++},fill()
 const canvas={getContext(){return ctx}};
 const mock={q(){return canvas},document:{createElement(){return canvas}},window:{devicePixelRatio:2},
  Path2D:class {constructor(svg){this.svg=svg}},letter:{classList:{add(){},remove(){}}},words:{value:'愿家人平安'},
- beginFold(){finishedFold++},paper:{state:'open',size:259},step:0,reduced:false,category:2,recognition:null};
+ beginFold(){finishedFold++},paper:{state:'open',size:259},step:0,reduced:false,category:2};
 const pen=vm.runInNewContext(strokeFile+fs.readFileSync('src/brush.js','utf8')+
  '\n({planInk,inkRows,writeInk,leaveInk,inkTo,advanceInk,run:()=>brushRun,moonLines,moonShapes})',mock);
 for(let i=0;i<12;i++){

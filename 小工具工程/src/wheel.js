@@ -100,7 +100,7 @@ function browse(){
  following=true;focusWheel=false;markPlate(-1);describeDish(wheel.id);
 }
 function turnBy(n,focus=false){
- if(step!==1||mode||carrying)return;
+ if(step!==1||carrying)return;
  browse();focusWheel=focus;
  wheel.seek(Math.round(wheel.target)+n);
 }
@@ -111,7 +111,7 @@ q('.previous-food').addEventListener('click',()=>turnBy(-1));
 q('.next-food').addEventListener('click',()=>turnBy(1));
 let rolling=0,rolledAt=-1000;
 catalog.addEventListener('wheel',e=>{
- if(step!==1||mode||carrying||e.ctrlKey)return;
+ if(step!==1||carrying||e.ctrlKey)return;
  const raw=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
  if(!raw)return;
  e.preventDefault();

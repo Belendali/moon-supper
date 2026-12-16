@@ -41,7 +41,7 @@ function tablePoint(x,y,id){
  return p;
 }
 function selectPlate(id){
- if(step!==1||!chosen.includes(id)||mode)return;
+ if(step!==1||!chosen.includes(id))return;
  markPlate(focused===id?-1:id);showDish(id);note(id);
  tone(notes[id%6],0,.33);
 }
@@ -151,7 +151,7 @@ function handleIncense(e){
 root.addEventListener('pointerdown',e=>{
  if(carrying||drag||incenseDrag)return;
  ignoreClick=false;moved=false;
- if(mode||e.button>0||!e.isPrimary)return;
+ if(e.button>0||!e.isPrimary)return;
  if(step===2&&!finished&&stage.contains(e.target)&&!e.target.closest('.tools')){
   if(rite.busy||!e.target.closest('.held-sticks,.incense'))return;
   incenseDrag={id:e.pointerId,x:e.clientX,y:e.clientY,side:-1,ok:false};
@@ -212,7 +212,7 @@ function cancelMovement(){
 window.addEventListener('pointercancel',cancelMovement);
 window.addEventListener('blur',cancelMovement);
 stage.addEventListener('click',e=>{
- if(mode||praying||step===0||step===2&&!finished||moved||e.target.closest('button'))return;
+ if(praying||step===0||step===2&&!finished||moved||e.target.closest('button'))return;
  if(step===1&&focused>=0){
   const p=tablePoint(e.clientX,e.clientY,focused);
   if(p){view.space.preview(focused,p);plant(focused)}
@@ -225,16 +225,8 @@ stage.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.isComposing)return;
  if(e.key==='Escape'){
-  if(mode)closeSheet();else if(incenseDrag)cancelMovement();else if(carrying||focused>=0){cancelMovement();markPlate(-1)}
+  if(incenseDrag)cancelMovement();else if(carrying||focused>=0){cancelMovement();markPlate(-1)}
   else if(document.activeElement===words)words.blur();else viewX=viewY=0;
-  return;
- }
- if(mode){
-  if(e.key==='Tab'){
-   const buttons=all('.sheet button:not(:disabled)').filter(el=>el.offsetWidth>0);
-   const edge=e.shiftKey?0:buttons.length-1;
-   if(document.activeElement===buttons[edge]){e.preventDefault();buttons[e.shiftKey?buttons.length-1:0].focus()}
-  }
   return;
  }
  if(document.activeElement===words||step===0||step===2&&!finished)return;

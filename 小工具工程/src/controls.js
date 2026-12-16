@@ -1,6 +1,6 @@
 const platterAtlas='./food.webp';
 const root=document.getElementById('supper'),q=s=>root.querySelector(s),all=s=>Array.from(root.querySelectorAll(s));
-const stage=q('.stage'),screen3d=q('.world'),shade=q('.shade'),sheet=q('.sheet'),focal=q('.focal');
+const stage=q('.stage'),screen3d=q('.world'),focal=q('.focal');
 const dishesButtons=[],wish=q('.wish'),label=q('.wish-line'),bowl=q('.water'),censer=q('.incense'),words=q('textarea');
 const bundle=q('.held-sticks'),lamps=all('.lamp'),rite=new Rite();
 const spots=[wish,bowl,censer],hint=q('.message'),reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches);
@@ -13,7 +13,7 @@ const wishes=[
 ];
 const chosen=[],wishOrder=[2,0,1,3];
 let focused=-1,pins=new Map(),replyAt=-10,moonNote='';
-let category=2,sample=0,step=0,mode='',view=null,finished=false;
+let category=2,sample=0,step=0,view=null,finished=false;
 let t=0,praying=false,viewX=0,viewY=0,gaze=0,lift=0,drag=null,moved=false;
 let visualWidth=0,visualHeight=0,artHeight=0,artWidth=0,screenTop=0,ac=null,heard=true;
 let clientVersion=0,lastFeedback=-1;
@@ -104,7 +104,6 @@ function syncText(){
  writeInk(true,category>=0&&sample===0);
 }
 function sampleWish(index){
- stopSpeaking();
  sample=index%12;category=wishOrder[sample%4];
  words.value=wishes[category][Math.floor(sample/4)].replace('，','，\n');
  words.scrollTop=0;syncText();
@@ -126,7 +125,7 @@ function syncFood(){
  q('.wheel-tip').hidden=!!chosen.length;
 }
 function toggleDish(id){
- if(step!==1||mode)return;
+ if(step!==1)return;
  const index=chosen.indexOf(id),removed=index!==-1;
  if(removed){
   chosen.splice(index,1);pins.delete(id);
@@ -176,7 +175,6 @@ function updateRitual(){
  bundle.setAttribute('aria-label','持香，'+heldLabel);
  bowl.setAttribute('aria-label',step===0?'轻点碗沿，压好心愿':'轻点水碗，请月亮吃饭');
  bowl.disabled=step===0&&paper.state!=='folded'||step===2&&!finished;
- q('.help').disabled=praying;
  back.hidden=praying||finished||(step===0&&paper.state!=='folded');
  back.setAttribute('aria-label',step===2?'回到摆供':'重新写心愿');
  if(finished){
@@ -191,7 +189,7 @@ function updateRitual(){
 }
 
 function goStep(i){
- if(praying||finished||mode||i===step)return;
+ if(praying||finished||i===step)return;
  if(i>0&&!cleanWish()||i===2&&(!chosen.length||step!==1))return;
  cancelMovement();words.blur();step=i;markPlate(-1);
  rite.reset(step===2);hint.hidden=true;
@@ -207,7 +205,7 @@ function goStep(i){
  tone([440,587.33,659.25][i],0,.55);
 }
 function activate(side=-1){
- if(mode||step!==2||!chosen.length||rite.busy||incenseDrag)return;
+ if(step!==2||!chosen.length||rite.busy||incenseDrag)return;
  if(finished){restart();return}
  if(!rite.begin(side))return;
  praying=true;drag=null;viewX=viewY=0;tap();
@@ -249,7 +247,7 @@ diet.forEach(([name,blessing],id)=>{
 });
 
 back.addEventListener('click',()=>{
- if(mode||praying||finished)return;
+ if(praying||finished)return;
  if(step===0){unfoldPaper();updateRitual()}
  else goStep(step-1);
 });
@@ -260,31 +258,9 @@ onSpot(bundle,()=>activate());
 
 onSpot(censer,()=>activate());
 onSpot(bowl,()=>{
- if(praying||mode)return;
+ if(praying)return;
  if(step===0){putAway();return}
  view.ripple(!!chosen.length);tone(784,0,.47);tap();
  if(chosen.length)say('月亮尝了一口倒影。');
 });
-function fitDialog(){
- const viewport=window.visualViewport;
- shade.style.height=Math.round(viewport?viewport.height:innerHeight)+'px';
- shade.style.top=(viewport?viewport.offsetTop:0)+'px';
-}
-function openSheet(){
- if(praying||mode)return;
- cancelMovement();stopSpeaking();mode='guide';words.blur();tone(523,0,.38);
- shade.hidden=false;fitDialog();sheet.scrollTop=0;
- if('inert' in stage){stage.inert=true;q('.stationery').inert=true;q('.tray').inert=true}
- q('.close').focus({preventScroll:true});
-}
-function closeSheet(){
- if(!mode)return;
- mode='';shade.hidden=true;
- if('inert' in stage){stage.inert=false;q('.stationery').inert=false;q('.tray').inert=false}
- q('.help').focus({preventScroll:true});resizeApp();
-}
-q('.close').addEventListener('click',closeSheet);
-q('.understood').addEventListener('click',closeSheet);
-shade.addEventListener('click',e=>{if(e.target===shade)closeSheet()});
-q('.help').addEventListener('click',openSheet);
 q('.sound').addEventListener('click',turnSound);
