@@ -1,0 +1,4 @@
+# Preserve the bundled HTML byte for byte, including embedded licenses.
+/请月亮吃饭.html -text -diff linguist-generated=true
+*.webp binary
+*.zip binary
