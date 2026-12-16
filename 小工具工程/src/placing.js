@@ -10,7 +10,7 @@ function cueLine(){
    const held=view.space.held;
    line=held?(held.swap>=0?tr('松手交换位置','Release to swap'):tr('松手，轻轻放下','Release to place')):tr('拖到桌上喜欢的位置','Drag to a spot on the table');
   }else if(focused>=0)line=tr('轻点桌面空处，挪动供碟','Tap a free spot to move this dish');
-  else if(chosen.length)line=chosen.length===lang.diet.length?tr('满满一桌心意','A table full of wishes'):tr('拖动供碟，随心摆放','Drag any dish to move it');
+  else if(chosen.length)line=chosen.length===lang.diet.length?tr('满满一桌心意','A table full of wishes'):tr('拖动供碟，随心摆放','Drag to rearrange');
  }
  if(cue.textContent!==line)cue.textContent=line;
  cue.classList.toggle('instruction',step===1&&(focused>=0||!!chosen.length));

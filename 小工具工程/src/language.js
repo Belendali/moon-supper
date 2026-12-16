@@ -11,8 +11,6 @@ function translateDishes(){
   const b=picks[id],spot=dishesButtons[id];
   b.setAttribute('aria-label',name);
   b.setAttribute('aria-description',blessing);
-  b.querySelector('b').textContent=name;
-  b.querySelector('small').textContent=blessing;
   spot.setAttribute('aria-label',tr('移动','Move ')+name);
   spot.title=tr('拖动'+name+'，或用方向键移动','Drag '+name+' or use the arrow keys');
  });

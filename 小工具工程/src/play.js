@@ -8,7 +8,9 @@ function resizeApp(){
  root.style.top=typing?Math.round(vv.offsetTop)+'px':'0';
  root.style.height=height+'px';
  visualWidth=stage.clientWidth;visualHeight=stage.clientHeight;
- artHeight=Math.max(1,Math.min(visualWidth*16/9,visualHeight));artWidth=artHeight*9/16;
+ // Give the altar a little more breathing room on tall phones while arranging dishes.
+ const frameWidth=visualWidth*(step===1?.9:1);
+ artHeight=Math.max(1,Math.min(frameWidth*16/9,visualHeight));artWidth=artHeight*9/16;
  focal.style.height=artHeight+'px';
  root.style.setProperty('--size',artWidth+'px');
  root.style.setProperty('--wish-font',clamp(artWidth*.052,12,29)+'px');

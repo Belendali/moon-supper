@@ -199,7 +199,7 @@ function turnPaper(dt){
  if(f>=1){
   paper.state='tucked';paper.lift=0;paper.slide=1;
   root.classList.remove('folded','tucking');
-  view.ripple(false);wheel.reset(startDish(cleanWish(),category));following=true;frontDish=-1;goStep(1);tap();
+  view.ripple(false);wheel.reset(startDish(cleanWish(),category));following=true;frontDish=null;goStep(1);tap();
  }
 }
 letterHandle.addEventListener('pointerdown',e=>{

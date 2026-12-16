@@ -63,7 +63,7 @@ p,h1,h2{margin:0}
 .moving-plate .stage,.moving-plate .dish,.moving-plate .pick{cursor:grabbing}
 .aiming .world,.aiming .simple{cursor:crosshair}
 .carried.portrait{position:absolute;width:72px;height:72px;pointer-events:none;z-index:8;transform:translate(-50%,-82%);filter:drop-shadow(0 4px 6px rgba(40,55,97,.27))}
-.sky-line{position:absolute;top:35.5%;left:50%;width:140%;transform:translate(-50%,-50%);text-align:center;line-height:1.35;font-size:var(--poem-font,14px);font-weight:600;color:#fffce9;letter-spacing:.135em;text-shadow:0 1px 5px rgba(63,46,128,.62);transition:opacity .5s;pointer-events:none}
+.sky-line{position:absolute;top:35.5%;left:50%;width:46%;transform:translate(-50%,-50%);text-align:center;text-wrap:balance;line-height:1.35;font-size:var(--poem-font,14px);font-weight:600;color:#fffce9;letter-spacing:.135em;text-shadow:0 1px 5px rgba(63,46,128,.62);transition:opacity .5s;pointer-events:none}
 .sky-line.instruction{letter-spacing:.05em;font-size:var(--hint-font,13px)}
 .keyboard .sky-line,.praying .sky-line,.answered .sky-line{opacity:0}
 @keyframes crest{from{opacity:0;transform:scale(.74)}to{opacity:1;transform:none}}
@@ -163,26 +163,26 @@ p,h1,h2{margin:0}
 .water.target:before,.water.target:after{top:47%;left:50%}
 .water.target:after{animation-delay:1.25s}
 .tucking .return{display:none}
-.offerings{width:100%;max-width:532px;height:calc(100% + 29px);align-self:flex-end;display:flex;flex-direction:column;align-items:center;--thumb:59px;--name:14px;--meaning:12.5px}
+#supper.laying{--foot:clamp(150px,23%,174px)}
+.offerings{width:100%;max-width:532px;height:100%;padding-bottom:clamp(20px,3.5vh,29px);display:flex;flex-direction:column;align-items:center;--thumb:58px}
 /* A single ring sits across the near lip of the table. */
 .catalog{position:relative;flex:1;width:100%;min-height:0;touch-action:none;cursor:grab;perspective-origin:50% 42%;-webkit-touch-callout:none}
-.catalog:before{content:"";position:absolute;pointer-events:none;top:-16%;left:50%;width:32%;height:100%;transform:translateX(-50%);background:radial-gradient(ellipse closest-side,#fff8d99c,#fef8d840 60%,transparent)}
+.catalog:before{content:"";position:absolute;pointer-events:none;top:-8%;left:50%;width:32%;height:116%;transform:translateX(-50%);background:radial-gradient(ellipse closest-side,#fff8d99c,#fef8d840 60%,transparent)}
 .catalog.turning,.catalog.turning .pick{cursor:grabbing}
-.pick{display:flex;position:absolute;left:50%;top:50%;flex-direction:column;align-items:center;line-height:1.25;width:19%;font-size:var(--name);letter-spacing:.035em;color:#2c3d5b}
+.pick{display:flex;position:absolute;left:50%;top:50%;align-items:center;justify-content:center;width:19%;height:100%;min-height:44px}
 .pick>*{pointer-events:none}
 .pick .portrait{display:block;position:relative;flex:none;width:var(--thumb);height:var(--thumb);filter:drop-shadow(1px 4px 3px #40527c30)}
-.pick b,.pick small{display:block;white-space:nowrap;text-align:center}
-.pick b{font-weight:600}
-.pick small{font-size:var(--meaning);letter-spacing:.035em;font-weight:500;color:#414962;line-height:1.48}
-.pick.nearest b{color:#8d3d51;font-size:calc(var(--name) + 1px)}
-.pick.nearest small{font-weight:600;color:#77374e}
+.wheel-caption{display:flex;align-items:center;justify-content:center;height:29px;padding-bottom:5px;line-height:1.25;letter-spacing:.055em;color:#83384b;white-space:nowrap}
+.wheel-caption b{font-size:15px;font-weight:600}
+.wheel-caption small{display:flex;align-items:center;font-size:13px;font-weight:500;color:#424c68}
+.wheel-caption small:before{content:"";width:4px;height:4px;transform:rotate(45deg);background:#af666b;margin:0 9px}
 .pick[aria-pressed=true] .portrait:after{content:"✓";position:absolute;top:2px;right:0;font:13px/17px system-ui,sans-serif;text-align:center;border-radius:50%;color:#fffbe1;background:#c55159;width:17px;box-shadow:0 0 0 1px #fff3dd}
-.wheel-actions{display:flex;align-items:center;justify-content:center;height:42px;padding:1px 0 4px;width:100%;gap:7px}
+.wheel-actions{display:flex;align-items:center;justify-content:center;height:44px;width:100%;gap:7px}
 .wheel-actions button{display:flex;align-items:center;justify-content:center}
 .previous-food,.next-food{width:44px;height:42px;color:#475975}
 .previous-food svg,.next-food svg{width:19px;height:19px}
 .wheel-tip{font-size:13px;letter-spacing:.08em;width:140px;text-align:center;color:#3c5269}
-.serve{position:relative;width:134px;height:34px;border-radius:21px;background:linear-gradient(145deg,#e57675,#c4505b 75%);color:#fffbe8;letter-spacing:.12em;font-size:15px;font-weight:600;box-shadow:0 3px 6px #81344c20,inset 0 1px 2px #ffb8a3;animation:moonrise .2s ease-out both}
+.serve{position:relative;width:134px;height:38px;border-radius:21px;background:linear-gradient(145deg,#e57675,#c4505b 75%);color:#fffbe8;letter-spacing:.12em;font-size:15px;font-weight:600;box-shadow:0 3px 6px #81344c20,inset 0 1px 2px #ffb8a3;animation:moonrise .2s ease-out both}
 .serve:before{content:"";position:absolute;inset:0;border-radius:inherit;mix-blend-mode:soft-light;opacity:.56;background-image:var(--grain);pointer-events:none}
 .serve svg{margin:0 7px 0 -4px;width:16px;height:16px;stroke-width:1.9}
 .poem{line-height:1.5;max-width:100%;text-align:center}
@@ -202,9 +202,7 @@ p,h1,h2{margin:0}
 @media(max-width:368px),(max-height:710px){
  #supper{--foot:91px}
  #supper.answered{--foot:120px}
- .offerings{height:calc(100% + 22px);--thumb:46px;--name:12.5px;--meaning:11.5px}
- .wheel-actions,.previous-food,.next-food{height:36px}
- .serve{height:31px;width:119px;font-size:14px}
+ .offerings{--thumb:52px}
  .paper-message{font-size:13px;margin-bottom:6px}
  .next,.pray{height:39px}
  .write{bottom:12px}
@@ -213,10 +211,21 @@ p,h1,h2{margin:0}
 @media(max-width:353px){
  .write .next{font-size:14px}
  .write .next svg{margin-right:4px}
- .pick{letter-spacing:normal}
- .pick small{letter-spacing:normal}
+}
+@media(max-height:620px){
+ #supper.laying{--foot:134px}
+ .offerings{padding-bottom:17px;--thumb:46px}
+ .wheel-caption{height:25px;padding-bottom:4px}
+ .wheel-caption b{font-size:14px}
+ .wheel-actions,.previous-food,.next-food{height:40px}
+ .serve{height:35px;width:124px;font-size:14px}
 }
 @media(max-height:525px){
+ #supper.laying{--foot:110px}
+ .offerings{padding-bottom:9px;--thumb:39px}
+ .wheel-caption{height:21px;padding-bottom:2px}
+ .wheel-actions,.previous-food,.next-food{height:36px}
+ .serve{height:31px}
  .write{bottom:4px}
  #supper.writing:not(.folded){--foot:80px}
  .sky-line{display:none}
@@ -248,9 +257,8 @@ html:lang(en) .wish-line{font-size:calc(var(--wish-font) * .91);letter-spacing:0
 html:lang(en) .wish small{letter-spacing:0;line-height:1.23;font-size:calc(var(--pen) * 1.055);margin-top:3%;max-width:90%}
 html:lang(en) .offerings{max-width:484px}
 html:lang(en) .wheel-tip{width:200px;letter-spacing:.005em}
-html:lang(en) .pick{width:31%;letter-spacing:0}
-html:lang(en) .pick b,html:lang(en) .pick small{letter-spacing:0;line-height:1.33}
-html:lang(en) .pick b{font-size:clamp(12px,3.55vw,15px)}
+html:lang(en) .pick{width:31%}
+html:lang(en) .wheel-caption{letter-spacing:0}
 html:lang(en) .answered .postmark{letter-spacing:.055em;font-size:15px;margin:2px auto 4px}
 html:lang(en) .postmark span{padding:0}
 html:lang(en) .postmark:before,html:lang(en) .postmark:after{width:36px;margin:0 9px}

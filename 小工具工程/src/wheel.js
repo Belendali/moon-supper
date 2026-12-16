@@ -58,18 +58,21 @@ class OfferingWheel{
   return true;
  }
 }
-// Project the labels onto the screen, keeping them face-on at the edges.
-// Each illustration still turns with the tangent to the cylinder.
-const catalog=q('.catalog'),wheel=new OfferingWheel();
-let wheelWidth=0,frontDish=-1,following=true,focusWheel=false;
+// Only the illustrations turn. One stationary caption follows the front dish.
+const catalog=q('.catalog'),wheelCaption=q('.wheel-caption'),wheel=new OfferingWheel();
+let wheelWidth=0,frontDish=null,following=true,focusWheel=false;
 function describeDish(id){
  explainedId=null;setMoon(lang.diet[id][1],lang.captions[id]);
 }
 function drawWheel(){
  if(step!==1||!wheelWidth)return;
- const id=wheel.id,changed=id!==frontDish;
+ const id=wheel.id,dish=lang.diet[id],changed=dish!==frontDish;
  const limit=tr(2.59,1.57),angle=tr(.473,.665);
- frontDish=id;
+ if(changed){
+  frontDish=dish;
+  wheelCaption.firstElementChild.textContent=dish[0];
+  wheelCaption.lastElementChild.textContent=dish[1];
+ }
  for(let i=0;i<wheelOrder.length;i++){
   const n=wheelOrder[i],b=picks[n],d=arcDistance(i,wheel.position),dist=Math.abs(d);
   if(dist>=limit){if(!b.hidden)b.hidden=true;continue}
@@ -85,7 +88,6 @@ function drawWheel(){
   b.style.pointerEvents=dist>limit-.29?'none':'auto';
   b.style.transform='translate(-50%,-50%) translate('+Math.round(x)+'px,'+Math.round(-depth*16)+'px)';
   b.firstChild.style.transform='perspective(330px) translateY('+(6*(1-center)).toFixed(1)+'px) rotateY('+(theta*.78).toFixed(3)+'rad) scale('+size.toFixed(3)+')';
-  b.classList.toggle('nearest',n===id);
   b.tabIndex=n===id?0:-1;
  }
  if(following&&changed)describeDish(id);

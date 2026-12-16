@@ -229,12 +229,11 @@ function restart(){
 }
 
 lang.diet.forEach((_,id)=>{
- const b=document.createElement('button'),thumb=document.createElement('i'),title=document.createElement('b');
+ const b=document.createElement('button'),thumb=document.createElement('i');
  b.type='button';b.className='pick';b.hidden=true;
  thumb.className='portrait';thumb.setAttribute('aria-hidden','true');
  thumb.style.backgroundPosition=(id%6*20)+'% '+(Math.floor(id/6)*100/3)+'%';
- const detail=document.createElement('small');
- b.append(thumb,title,detail);
+ b.append(thumb);
  b.addEventListener('click',()=>toggleDish(id));
  q('.catalog').appendChild(b);picks.push(b);
  const spot=document.createElement('button');spot.className='dish spot';spot.type='button';
